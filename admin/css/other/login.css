@@ -16,15 +16,16 @@ body{
 .layui-row {
 	width: 1000px;
 	height: 600px;
-	box-shadow: 2px 0 6px rgba(0, 21, 41, .20);
-	border: 3px solid whitesmoke;
+	box-shadow: 0 18px 48px rgba(0, 21, 41, .12);
+	border: 1px solid var(--hui-border, whitesmoke);
 	border-radius: 15px;
 }
 
 .login-bg {
 	height: 100%;
 	box-sizing: border-box;
-	background-color: rgb(250, 250, 250);
+	padding: 28px;
+	background-color: var(--hui-bg-elevated, rgb(250, 250, 250));
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -33,9 +34,14 @@ body{
 }
 
 .login-bg-img {
-	width: 90%;
-	display: inline-block;
-	margin: 0 auto;
+	width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	display: block;
+	box-sizing: border-box;
+	background-color: #fff;
+	border-radius: 12px;
+	box-shadow: 0 10px 28px rgba(0, 21, 41, .10);
 }
 
 .login-form {
@@ -44,13 +50,13 @@ body{
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background-color: #fff;
+	background-color: var(--hui-bg-card, #fff);
 	border-bottom-right-radius: 15px;
 	border-top-right-radius: 15px;
 }
 
 .form-center {
-	background: #fff;
+	background: var(--hui-bg-card, #fff);
 	box-sizing: border-box;
 	flex-flow: row wrap;
 	width: 100%;
@@ -86,8 +92,64 @@ body{
 
 .top-desc {
 	font-size: 14px;
-	color: #808695;
+	color: var(--hui-text-secondary, #808695);
 
+}
+
+/* 登录 / 注册页语言切换 */
+.login-lang-switch {
+	margin-top: 10px;
+	font-size: 13px;
+	color: var(--hui-text-hint, #c2c2c2);
+}
+
+.login-lang-switch a {
+	color: var(--hui-text-secondary, #808695);
+}
+
+.login-lang-switch a:hover {
+	color: var(--global-primary-color);
+}
+
+.login-lang-switch a.is-active {
+	color: var(--global-primary-color);
+	font-weight: 600;
+}
+
+/* 登录按钮下方的回车提示 */
+.login-enter-hint {
+	margin-top: 14px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--hui-text-muted, #999);
+}
+
+/* 右上角明暗切换 */
+.login-theme-toggle {
+	position: fixed;
+	top: 20px;
+	right: 24px;
+	z-index: 2;
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px;
+	border: 1px solid var(--hui-border, #eef0f3);
+	background-color: var(--hui-bg-card, #fff);
+	color: var(--hui-text-secondary, #6b7280);
+	cursor: pointer;
+	transition: color .2s, border-color .2s;
+}
+
+.login-theme-toggle:hover {
+	color: var(--global-primary-color);
+	border-color: var(--global-primary-color);
+}
+
+.login-theme-toggle .layui-icon {
+	font-size: 18px;
 }
 
 .tab-log-method {
@@ -101,7 +163,7 @@ body{
 	box-sizing: border-box;
 	padding: 5px 50px;
 	text-align: right;
-	color: #1f2225;
+	color: var(--hui-text-primary, #1f2225);
 	font-size: 16px;
 }
 
@@ -137,7 +199,7 @@ body{
 .verification-img {
 	flex: 1;
 	box-sizing: border-box;
-	border: 1px solid #eeeeee;
+	border: 1px solid var(--hui-divider, #eeeeee);
 	border-radius: 4px;
 	height: 40px;
 	overflow: hidden;
@@ -148,7 +210,7 @@ body{
 .verification-canvas {
 	flex: 1;
 	box-sizing: border-box;
-	border: 1px solid #eeeeee;
+	border: 1px solid var(--hui-divider, #eeeeee);
 	border-radius: 4px;
 	height: 42px;
 	width: 110px;
@@ -160,7 +222,7 @@ body{
 }
 
 .greenText {
-	color: #16baaa;
+	color: var(--global-primary-color, #16baaa);
 	cursor: pointer;
 	text-decoration: none;
 }
@@ -180,12 +242,6 @@ body{
 	flex: 1;
 	text-align: left;
 }
-
-.greenText {
-	color: #16baaa;
-	cursor: pointer;
-}
-
 
 .login-btn {
 	width: 100%;
@@ -207,12 +263,43 @@ body{
 .other-login-methods {
 	display: inline-block;
 	flex: 1;
+	color: var(--hui-text-muted, #999);
+}
+
+/* 输入框：边框与底色统一挂在 wrap 上，明暗两套都走 CSS 变量 */
+.login-page .layui-input-wrap {
+	box-sizing: border-box;
+	border-radius: 8px;
+	border: 1px solid var(--hui-border, #eef0f3);
+	background-color: var(--hui-login-input-bg, #fff);
+	transition: border-color .2s, box-shadow .2s;
+}
+
+.login-page .layui-input-wrap:focus-within {
+	border-color: var(--global-primary-color, #16baaa);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-primary-color, #16baaa) 18%, transparent);
 }
 
 .layui-input {
-	border-radius: 4px;
+	border-radius: 8px;
 	line-height: 40px;
 	height: 40px;
+}
+
+.login-page .layui-input {
+	background-color: transparent;
+	border: none;
+	color: var(--hui-text-primary, #1f2225);
+}
+
+.login-page .layui-input::placeholder {
+	color: var(--hui-text-muted, #999);
+}
+
+.login-page .layui-input-prefix .layui-icon,
+.login-page .layui-input-suffix .layui-icon,
+.login-page .layui-input-affix .layui-icon {
+	color: var(--hui-text-secondary, #6b7280);
 }
 
 .layui-btn {
@@ -240,4 +327,75 @@ body{
 		border-top-left-radius: 15px;
 	}
 	.form-center-box{width: 95%;}
+}
+
+/* ---------- 登录 / 注册：夜间模式（html.pear-admin-dark，与壳层 localStorage.dark 同步） ---------- */
+
+html.pear-admin-dark,
+html.pear-admin-dark body {
+	background-color: var(--hui-bg-page, #0a0a0a);
+	color: var(--hui-text-primary, #e5eaf3);
+}
+
+html.pear-admin-dark .login-page {
+	position: relative;
+	background-color: var(--hui-bg-page, #0a0a0a) !important;
+}
+
+/* 压暗背景装饰图，避免浅色底纹抢眼 */
+html.pear-admin-dark .login-page::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(10, 10, 10, 0.78);
+	pointer-events: none;
+	z-index: 0;
+}
+
+html.pear-admin-dark .login-page > .layui-row {
+	position: relative;
+	z-index: 1;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+	border-color: var(--hui-border, #414243);
+	overflow: hidden;
+}
+
+html.pear-admin-dark .login-bg {
+	background: linear-gradient(180deg, #1a1c1e, var(--hui-bg-elevated, #141414));
+	border-right: 1px solid var(--hui-border, #414243);
+}
+
+/* 插画保持亮底卡片，不再用 multiply 压黑 */
+html.pear-admin-dark .login-bg-img {
+	background-color: #fff;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+}
+
+html.pear-admin-dark .login-form,
+html.pear-admin-dark .form-center {
+	background-color: var(--hui-bg-card, #1d1e1f);
+}
+
+html.pear-admin-dark .login-page .layui-form-checkbox[lay-skin="primary"] > div {
+	border-color: #8d9095 !important;
+	background-color: transparent !important;
+}
+
+html.pear-admin-dark .login-page .layui-form-checked[lay-skin="primary"] > div {
+	border-color: var(--global-primary-color, #16baaa) !important;
+	background-color: var(--global-primary-color, #16baaa) !important;
+}
+
+html.pear-admin-dark .login-page .layui-form-checkbox[lay-skin="primary"] span {
+	color: var(--hui-text-secondary, #a3a6ad);
+}
+
+html.pear-admin-dark .verification-canvas,
+html.pear-admin-dark .verification-img {
+	border-color: var(--hui-border, #414243);
+	background-color: var(--hui-login-input-bg, rgba(255, 255, 255, 0.04));
+}
+
+html.pear-admin-dark .login-page .layui-btn.login {
+	box-shadow: 0 4px 14px color-mix(in srgb, var(--global-primary-color, #16baaa) 35%, transparent);
 }

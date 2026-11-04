@@ -1,20 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-	<title>注册</title>
-	<link rel="stylesheet" href="./component/hui/css/hui.css" />
-	<link rel="stylesheet" href="./admin/css/other/login.css" />
-	<link rel="stylesheet" href="./admin/css/variables.css" />
-	<script>if (window.self != window.top) { top.location.reload();}</script>
+	<title>注册 - Hui Admin</title>
+	<link rel="icon" href="./favicon.ico?v=4.0.26" type="image/x-icon" />
+	<link rel="stylesheet" href="./component/hui/css/hui.css?v=4.0.26" />
+	<link rel="stylesheet" href="./admin/css/variables.css?v=4.0.26" />
+	<link rel="stylesheet" id="layui-theme-dark-css" />
+	<script>
+		try {
+			if (localStorage.getItem('dark') === 'true') {
+				document.documentElement.classList.add('pear-admin-dark');
+				document.getElementById('layui-theme-dark-css').setAttribute('href', './admin/css/layui-theme-dark.css?v=4.0.26');
+			}
+		} catch (e) { /* ignore */ }
+	</script>
+	<link rel="stylesheet" href="./admin/css/other/login.css?v=4.0.26" />
+	<script>
+		try {
+			if (window.self !== window.top) { top.location.href = self.location.href; }
+		} catch (e) { /* 跨域嵌入时无法跳转，忽略 */ }
+	</script>
 </head>
 
 <body>
+	<button type="button" id="theme-toggle" class="login-theme-toggle" title="切换到夜间模式" aria-label="切换到夜间模式">
+		<i class="layui-icon layui-icon-moon"></i>
+	</button>
 	<div class="login-page" style="background-image: url(./admin/images/background.svg)">
 		<div class="layui-row">
 			<div class="layui-col-sm6 login-bg layui-hide-xs">
-				<img class="login-bg-img" src="./admin/images/banner.png" alt="" />
+				<img class="login-bg-img" src="./admin/images/banner.jpg" alt="" />
 			</div>
 			<div class="layui-col-sm6 layui-col-xs12 login-form">
 				<div class="layui-form">
@@ -22,10 +39,15 @@
 						<div class="form-center-box">
 							<div class="top-log-title">
 								<img class="top-log" src="./admin/images/logo.png" alt="" />
-								<span>注册账号</span>
+								<span data-i18n="login.registerEntry">注册账号</span>
 							</div>
-							<div class="top-desc">
+							<div class="top-desc" data-i18n="login.registerTagline">
 								创 建 账 户 ， 开 始 使 用 Hui Admin
+							</div>
+							<div class="login-lang-switch">
+								<a href="javascript:;" lang-option="zh-CN">中文</a>
+								<span>/</span>
+								<a href="javascript:;" lang-option="en-US">English</a>
 							</div>
 							<div style="margin-top: 30px;">
 								<div class="layui-form-item">
@@ -33,8 +55,8 @@
 										<div class="layui-input-prefix">
 											<i class="layui-icon layui-icon-username"></i>
 										</div>
-										<input name="account" id="reg-account" lay-verify="required" placeholder="账户" autocomplete="off"
-											class="layui-input">
+										<input name="account" id="reg-account" lay-verify="required" data-i18n-placeholder="login.account" placeholder="账户" autocomplete="username"
+											aria-label="账户" data-i18n-aria="login.account" class="layui-input">
 									</div>
 								</div>
 								<div class="layui-form-item">
@@ -43,8 +65,8 @@
 											<i class="layui-icon layui-icon-password"></i>
 										</div>
 										<input type="password" name="password" id="reg-password" value=""
-											lay-verify="required" placeholder="密码" autocomplete="off"
-											class="layui-input" lay-affix="eye">
+											lay-verify="required" data-i18n-placeholder="login.password" placeholder="密码" autocomplete="new-password"
+											aria-label="密码" data-i18n-aria="login.password" class="layui-input" lay-affix="eye">
 									</div>
 								</div>
 								<div class="layui-form-item">
@@ -53,8 +75,8 @@
 											<i class="layui-icon layui-icon-password"></i>
 										</div>
 										<input type="password" name="confirmPassword" value=""
-											lay-verify="required|confirmPass" placeholder="确认密码" autocomplete="off"
-											class="layui-input" lay-affix="eye">
+											lay-verify="required|confirmPass" data-i18n-placeholder="login.confirmPassword" placeholder="确认密码" autocomplete="new-password"
+											aria-label="确认密码" data-i18n-aria="login.confirmPassword" class="layui-input" lay-affix="eye">
 									</div>
 								</div>
 								<div class="layui-form-item tab-log-verification">
@@ -63,20 +85,24 @@
 											<div class="layui-input-prefix">
 												<i class="layui-icon layui-icon-auz"></i>
 											</div>
-											<input name="captcha" id="reg-captcha-input" lay-verify="required" placeholder="验证码" autocomplete="off"
-												class="layui-input">
+											<input name="captcha" id="reg-captcha-input" lay-verify="required" data-i18n-placeholder="login.captcha" placeholder="验证码" autocomplete="off"
+												aria-label="验证码" data-i18n-aria="login.captcha" class="layui-input">
 										</div>
 									</div>
-									<canvas id="reg-captcha" class="verification-canvas" width="110" height="42" title="看不清？点击刷新"></canvas>
+									<canvas id="reg-captcha" class="verification-canvas" width="110" height="42" data-i18n-title="login.captchaRefresh" title="看不清？点击刷新"
+										role="button" tabindex="0" aria-label="图形验证码，点击或按回车刷新" data-i18n-aria="login.captchaAria"></canvas>
 								</div>
 								<div class="login-btn" style="margin-top: 20px;">
-									<button type="button" lay-submit lay-filter="register" class="layui-btn login">注 册</button>
+									<button type="button" lay-submit lay-filter="register" class="layui-btn login" data-i18n="login.registerSubmit">注 册</button>
 								</div>
-								<div class="other-login">
-									<div class="other-login-methods">
+								<div class="login-enter-hint" data-i18n="login.registerEnterHint">
+							在账户、密码或验证码输入框内按 Enter 即可注册
+						</div>
+						<div class="other-login">
+									<div class="other-login-methods" data-i18n="login.haveAccount">
 										已有账号？
 									</div>
-									<a class="greenText" href="./login.html">返回登录</a>
+									<a class="greenText" href="./login.html" data-i18n="login.backToLogin">返回登录</a>
 								</div>
 							</div>
 						</div>
@@ -87,14 +113,65 @@
 	</div>
 	<!-- 资 源 引 入 -->
 	<script src="./component/layui/layui.js"></script>
-	<script src="./component/hui/hui.js"></script>
+	<script src="./component/hui/hui.js?v=4.0.26"></script>
 	<script src="./admin/js/captcha.js"></script>
 	<script>
-		layui.use(['form', 'button', 'popup', 'jquery'], function () {
+		layui.use(['form', 'button', 'popup', 'jquery', 'lang'], function () {
 			var form = layui.form;
 			var button = layui.button;
 			var popup = layui.popup;
+			var lang = layui.lang;
 			var $ = layui.jquery;
+
+			// 首屏按已保存的语言渲染，切换时同步文案与标题
+			function renderLang() {
+				$('[lang-option]').removeClass('is-active')
+					.filter('[lang-option="' + lang.lang + '"]').addClass('is-active');
+			}
+			function renderTheme() {
+				var dark = document.documentElement.classList.contains('pear-admin-dark');
+				var key = dark ? 'login.toLightMode' : 'login.toDarkMode';
+				$('#theme-toggle').attr({ title: lang.t(key), 'aria-label': lang.t(key) })
+					.find('.layui-icon')
+					.toggleClass('layui-icon-moon', !dark)
+					.toggleClass('layui-icon-light', dark);
+			}
+			function applyLang() {
+				document.title = lang.t('login.registerTitle');
+				lang.apply();
+				renderLang();
+				renderTheme();
+			}
+			applyLang();
+			$(document).on('hui:langchange', applyLang);
+			$('[lang-option]').on('click', function () {
+				lang.set($(this).attr('lang-option'));
+			});
+
+			// 明暗切换：与壳层共用 html.pear-admin-dark 与 localStorage.dark
+			$('#theme-toggle').on('click', function () {
+				var dark = !document.documentElement.classList.contains('pear-admin-dark');
+				document.documentElement.classList.toggle('pear-admin-dark', dark);
+				var link = document.getElementById('layui-theme-dark-css');
+				if (dark) {
+					link.setAttribute('href', './admin/css/layui-theme-dark.css?v=4.0.26');
+				} else {
+					link.removeAttribute('href');
+				}
+				try {
+					localStorage.setItem('dark', dark);
+				} catch (e) { /* 隐私模式下忽略 */ }
+				renderTheme();
+			});
+
+			// 输入框内回车即提交（注册按钮执行动画时忽略）
+			$('.login-form .layui-input').on('keydown', function (e) {
+				if (e.key !== 'Enter') return;
+				e.preventDefault();
+				var btn = $('.layui-btn.login');
+				if (btn.prop('disabled')) return;
+				btn.trigger('click');
+			});
 
 			// 动态验证码（点击刷新）
 			var captchaCanvas = document.getElementById('reg-captcha');
@@ -104,13 +181,18 @@
 				captchaInput.value = '';
 			}
 			refreshCaptcha();
-			$(captchaCanvas).on('click', refreshCaptcha);
+			$(captchaCanvas).on('click', refreshCaptcha).on('keydown', function (e) {
+				if (e.keyCode === 13 || e.keyCode === 32) {
+					e.preventDefault();
+					refreshCaptcha();
+				}
+			});
 
 			// 确认密码校验
 			form.verify({
 				confirmPass: function (value) {
 					if (value !== $('#reg-password').val()) {
-						return '两次输入的密码不一致';
+						return lang.t('login.passwordMismatch');
 					}
 				}
 			});
@@ -119,7 +201,7 @@
 			form.on('submit(register)', function (data) {
 				// 校验验证码（本地演示逻辑，接入后端后改为服务端校验）
 				if (!Captcha.check(captchaCanvas, captchaInput)) {
-					popup.failure('验证码不正确');
+					popup.failure(lang.t('login.captchaWrong'));
 					refreshCaptcha();
 					return false;
 				}
@@ -133,7 +215,7 @@
 					elem: '.login',
 					time: 1500,
 					done: function () {
-						popup.success('注册成功，请登录', function () {
+						popup.success(lang.t('login.registerSuccess'), function () {
 							location.href = './login.html';
 						});
 					}
