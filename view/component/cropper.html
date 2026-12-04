@@ -1,0 +1,274 @@
+<link rel="stylesheet" href="../../component/hui/css/module/cropper.css">
+
+<div class="pear-container cropper-demo">
+	<div class="layui-row layui-col-space10">
+		<div class="layui-col-md8">
+			<div class="layui-card">
+				<div class="layui-card-header">裁剪区域</div>
+				<div class="layui-card-body">
+					<div class="layui-btn-container cropper-demo-tools">
+						<input type="file" id="cropper-file" accept="image/jpeg,image/png,image/webp" class="layui-input cropper-demo-file">
+						<button type="button" class="layui-btn layui-btn-sm js-crop">开始裁剪</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-move">取消裁剪</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-reset">重置</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-clear">清除选区</button>
+					</div>
+					<div class="layui-btn-container cropper-demo-tools">
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-zoom-in">放大</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-zoom-out">缩小</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-rotate">右转 45°</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-rotate-back">左转 45°</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-warm js-flip-x">水平翻转</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-warm js-flip-y">垂直翻转</button>
+					</div>
+					<div class="layui-btn-container cropper-demo-tools">
+						<span class="cropper-demo-label">宽高比</span>
+						<button type="button" class="layui-btn layui-btn-xs layui-btn-primary js-ratio" data-ratio="NaN">自由</button>
+						<button type="button" class="layui-btn layui-btn-xs js-ratio" data-ratio="1">1:1</button>
+						<button type="button" class="layui-btn layui-btn-xs js-ratio" data-ratio="1.333333">4:3</button>
+						<button type="button" class="layui-btn layui-btn-xs js-ratio" data-ratio="0.75">3:4</button>
+						<button type="button" class="layui-btn layui-btn-xs js-ratio" data-ratio="1.777778">16:9</button>
+						<span class="cropper-demo-label">裁剪框</span>
+						<button type="button" class="layui-btn layui-btn-xs js-ratio" data-ratio="1">头像 1:1</button>
+					</div>
+					<div class="cropper-demo-box">
+						<img id="cropper-image" src="../../admin/images/blog.jpg" alt="待裁剪图片">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md4">
+			<div class="layui-card">
+				<div class="layui-card-header">实时预览</div>
+				<div class="layui-card-body">
+					<p class="layui-pd">方形预览用于常规图片，圆形预览即头像裁剪的落地效果（把选区裁成正方形后由 CSS 裁圆）。</p>
+					<div class="cropper-demo-preview cropper-demo-preview-square" id="cropper-preview"></div>
+					<div class="cropper-demo-preview cropper-demo-preview-circle" id="cropper-preview-circle"></div>
+				</div>
+			</div>
+			<div class="layui-card">
+				<div class="layui-card-header">裁剪结果</div>
+				<div class="layui-card-body">
+					<div class="layui-btn-container">
+						<button type="button" class="layui-btn layui-btn-sm js-output">输出裁剪图（长边 200）</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-data">输出坐标数据</button>
+					</div>
+					<div class="cropper-demo-result">
+						<img id="cropper-result" alt="裁剪结果">
+					</div>
+					<div class="cropper-demo-out" id="cropper-out">-</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md12">
+			<div class="layui-card">
+				<div class="layui-card-header">用法</div>
+				<div class="layui-card-body">
+<pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow:auto;">layui.use(['cropper'], function () {
+    var Cropper = layui.cropper;
+
+    var cropper = new Cropper(document.querySelector('#cropper-image'), {
+        viewMode: 1,               // 0-3，限制裁剪框范围
+        dragMode: 'move',          // crop 画裁剪框 / move 拖动图片 / none
+        aspectRatio: 1,            // 宽高比，NaN 为自由
+        preview: '.cropper-demo-preview', // 实时预览容器（选择器，可匹配多个）
+        autoCropArea: 0.8,         // 初始裁剪框占可视区域比例
+        checkOrientation: true,    // 依据 EXIF 纠正方向
+        ready: function () { /* 初始化完成 */ }
+    });
+
+    cropper.crop();                        // 显示裁剪框
+    cropper.clear();                       // 清除裁剪框
+    cropper.setAspectRatio(16 / 9);        // 切换比例
+    cropper.zoom(0.1);                     // 缩放
+    cropper.rotate(45);                    // 旋转
+    cropper.scaleX(-cropper.getData().scaleX); // 水平翻转
+    cropper.getData();                     // 选区坐标 {x,y,width,height,rotate,scaleX,scaleY}
+    cropper.getCroppedCanvas({ width: 200, height: 200 }).toDataURL('image/jpeg', 0.9);
+    cropper.replace(dataURL);              // 换图（本地上传走 FileReader 转 dataURL）
+    cropper.destroy();                     // 销毁并还原 img 的 src
+});</pre>
+					<blockquote class="layui-elem-quote layui-quote-nm layui-mt10">
+						Cropper.js 采用 MIT 协议，版权归 Chen Fengyuan 所有，随包分发时请保留
+						<code>component/hui/module/extends/cropper.LICENSE</code>。上传裁剪结果到后端前，服务端仍需二次校验图片内容与尺寸。
+					</blockquote>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.cropper-demo .cropper-demo-tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 8px;
+	}
+
+	.cropper-demo .cropper-demo-file {
+		width: 220px;
+		height: 30px;
+		line-height: 30px;
+		padding: 2px 8px;
+		font-size: 12px;
+	}
+
+	.cropper-demo .cropper-demo-label {
+		font-size: 12px;
+		color: #666;
+		margin-right: 2px;
+	}
+
+	.cropper-demo .cropper-demo-box {
+		width: 100%;
+		height: 420px;
+		overflow: hidden;
+		background-color: #f2f2f2;
+		border-radius: 4px;
+	}
+
+	.cropper-demo .cropper-demo-preview {
+		width: 100%;
+		height: 150px;
+		overflow: hidden;
+		margin-bottom: 10px;
+		border: 1px solid var(--global-border-color, #e6e6e6);
+	}
+
+	.cropper-demo .cropper-demo-preview-circle {
+		border-radius: 50%;
+	}
+
+	.cropper-demo .cropper-demo-result img {
+		display: block;
+		width: 100%;
+		max-width: 200px;
+		border: 1px solid var(--global-border-color, #e6e6e6);
+		border-radius: 4px;
+	}
+
+	.cropper-demo .cropper-demo-out {
+		margin-top: 10px;
+		padding: 8px 10px;
+		border-radius: 4px;
+		background-color: var(--global-second-color, #ecf5ff);
+		color: var(--global-primary-color, #009688);
+		font-size: 12px;
+		min-height: 20px;
+		word-break: break-all;
+	}
+
+	.cropper-demo .layui-btn+.layui-btn {
+		margin-left: 0;
+	}
+</style>
+
+<script>
+var huiCropperPageId = layui.page ? layui.page.current() : null;
+layui.use(['cropper', 'page'], function () {
+	var Cropper = layui.cropper;
+	var pageMod = layui.page;
+
+	var cropper = null;
+	var cancelInit = null;
+
+	function out(text) {
+		pageMod.$('#cropper-out', huiCropperPageId).text(text);
+	}
+
+	function initCropper() {
+		cropper = new Cropper(pageMod.$('#cropper-image', huiCropperPageId)[0], {
+			viewMode: 1,
+			dragMode: 'move',
+			aspectRatio: 1,
+			preview: '.cropper-demo-preview',
+			autoCropArea: 0.8,
+			checkOrientation: true,
+			toggleDragModeOnDblclick: false,
+			ready: function () {
+				var data = cropper.getImageData();
+				out('裁剪器就绪：' + data.naturalWidth + ' × ' + data.naturalHeight);
+			}
+		});
+	}
+
+	// 标签未激活时容器尺寸为 0，Cropper 会算出错乱的裁剪框，等有尺寸后再初始化
+	cancelInit = pageMod.onVisible(pageMod.$('.cropper-demo-box', huiCropperPageId), initCropper);
+
+	function ensure() {
+		if (cropper) return true;
+		out('裁剪器尚未初始化，请先切换到本标签页');
+		return false;
+	}
+
+	function bind(sel, handler) {
+		pageMod.$(sel, huiCropperPageId).on('click', function () {
+			if (ensure()) handler(cropper, this);
+		});
+	}
+
+	// 选择本地图片：FileReader 转 dataURL，避免 canvas 跨域污染
+	pageMod.$('#cropper-file', huiCropperPageId).on('change', function () {
+		var file = this.files && this.files[0];
+		this.value = '';
+		if (!file || !ensure()) return;
+		if (!/^image\/(jpeg|png|webp|bmp|gif)$/.test(file.type)) {
+			out('仅支持 JPEG / PNG / WebP / BMP / GIF 图片');
+			return;
+		}
+		var reader = new FileReader();
+		reader.onload = function (e) {
+			cropper.replace(e.target.result);
+			out('已载入：' + file.name + '（' + Math.round(file.size / 1024) + ' KB）');
+		};
+		reader.onerror = function () {
+			out('图片读取失败，请重试');
+		};
+		reader.readAsDataURL(file);
+	});
+
+	bind('.js-crop', function (c) { c.crop(); });
+	bind('.js-move', function (c) { c.clear(); });
+	bind('.js-reset', function (c) { c.reset(); });
+	bind('.js-clear', function (c) { c.clear(); });
+	bind('.js-zoom-in', function (c) { c.zoom(0.1); });
+	bind('.js-zoom-out', function (c) { c.zoom(-0.1); });
+	bind('.js-rotate', function (c) { c.rotate(45); });
+	bind('.js-rotate-back', function (c) { c.rotate(-45); });
+	bind('.js-flip-x', function (c) { c.scaleX(-c.getData().scaleX); });
+	bind('.js-flip-y', function (c) { c.scaleY(-c.getData().scaleY); });
+
+	bind('.js-ratio', function (c, btn) {
+		var ratio = parseFloat(btn.getAttribute('data-ratio'));
+		c.setAspectRatio(isNaN(ratio) ? NaN : ratio);
+	});
+
+	bind('.js-output', function (c) {
+		var canvas = c.getCroppedCanvas({
+			width: 200,
+			height: 200,
+			imageSmoothingEnabled: true,
+			imageSmoothingQuality: 'high'
+		});
+		var dataURL = canvas.toDataURL('image/jpeg', 0.9);
+		pageMod.$('#cropper-result', huiCropperPageId).attr('src', dataURL);
+		out('裁剪输出 ' + canvas.width + '×' + canvas.height + '，Base64 长度 ' + dataURL.length + ' 字符（约 ' + Math.round(dataURL.length * 0.75 / 1024) + ' KB）');
+	});
+
+	bind('.js-data', function (c) {
+		out(JSON.stringify(c.getData()));
+	});
+
+	pageMod.register({
+		destroy: function () {
+			if (cancelInit) cancelInit();
+			if (cropper) {
+				cropper.destroy();
+				cropper = null;
+			}
+		}
+	}, huiCropperPageId);
+});
+</script>

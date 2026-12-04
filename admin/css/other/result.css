@@ -1,40 +1,85 @@
+/* ============================================================
+ * 结果页样式（result.css）
+ * 现代清透 SaaS 风格：柔和光环徽标 + 精致说明块
+ * ============================================================ */
+
 .pear-result {
 	text-align: center;
-
+	padding: 28px 24px 36px;
 }
+
+.pear-result .success,
+.pear-result .error {
+	width: 84px;
+	height: 84px;
+	border-radius: 50%;
+	margin: 24px auto 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.pear-result .success {
+	background-color: rgba(16, 185, 129, 0.12);
+	box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.05);
+}
+
+.pear-result .error {
+	background-color: rgba(239, 68, 68, 0.12);
+	box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.05);
+}
+
 .pear-result .success svg {
-	color: #32C682;
-	text-align: center;
-	margin-top: 40px;
-
+	color: #10b981;
+	margin-top: 0;
+	width: 46px;
+	height: 46px;
 }
+
 .pear-result .error svg {
-	color: #f56c6c;
-	text-align: center;
-	margin-top: 40px;
-
+	color: #ef4444;
+	margin-top: 0;
+	width: 46px;
+	height: 46px;
 }
+
 .pear-result .title {
-	margin-top: 25px;
+	margin-top: 24px;
+	font-size: 22px;
+	font-weight: 700;
+	color: var(--hui-text-primary);
+}
 
-}
 .pear-result .description {
-	margin-top: 25px;
-	width: 60%;
-	margin-left: 20%;
-	color: rgba(0, 0, 0, .45);
+	margin: 12px auto 0;
+	max-width: 580px;
+	width: 100%;
+	font-size: 14px;
+	line-height: 1.75;
+	color: var(--hui-text-secondary);
 }
+
 .pear-result .content {
-	margin-top: 20px;
-	width: 80%;
-	border-radius: 4px;
-	background-color: whitesmoke;
-	padding: 20px 32px;
-	margin-left: 10%;
-	margin-bottom: 30px;
+	margin: 24px auto 28px;
+	max-width: 720px;
+	width: 100%;
+	box-sizing: border-box;
+	border-radius: 12px;
+	background-color: var(--hui-bg-elevated);
+	border: 1px solid var(--hui-border);
+	padding: 20px 26px;
 	text-align: left;
+	font-size: 13.5px;
+	line-height: 1.8;
+	color: var(--hui-text-primary);
 }
+
 .pear-result .extra {
-	padding-top: 10px;
-	margin-top: 25px;
+	padding-top: 4px;
+	margin-top: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	flex-wrap: wrap;
 }

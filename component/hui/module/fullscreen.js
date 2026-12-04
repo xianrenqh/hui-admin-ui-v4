@@ -2,7 +2,6 @@ layui.define(['jquery', 'element'],
     function (exports) {
 
         var $ = layui.jquery;
-        var defer = $.Deferred();
         var fullScreen = new function () {
 
             this.func = null;
@@ -15,36 +14,54 @@ layui.define(['jquery', 'element'],
                 }
             }
 
-            this.fullScreen = function (dom) {
-                var docElm = dom && document.querySelector(dom) || document.documentElement;
-                if (docElm.requestFullscreen) {
-                    docElm.requestFullscreen();
-                } else if (docElm.mozRequestFullScreen) {
-                    docElm.mozRequestFullScreen();
-                } else if (docElm.webkitRequestFullScreen) {
-                    docElm.webkitRequestFullScreen();
-                } else if (docElm.msRequestFullscreen) {
-                    docElm.msRequestFullscreen();
-                } else {
-                    defer.reject("");
+            // 浏览器拒绝全屏（非用户手势 / iframe 权限）时返回 rejected Promise，这里静默处理避免控制台噪音
+            function ignoreRejection(promise) {
+                if (promise && typeof promise.catch === 'function') {
+                    promise.catch(function () { });
                 }
-                defer.resolve("返回值");
+            }
+
+            this.fullScreen = function (dom) {
+                var defer = $.Deferred();
+                var docElm = dom && document.querySelector(dom) || document.documentElement;
+                try {
+                    if (docElm.requestFullscreen) {
+                        ignoreRejection(docElm.requestFullscreen());
+                    } else if (docElm.mozRequestFullScreen) {
+                        docElm.mozRequestFullScreen();
+                    } else if (docElm.webkitRequestFullScreen) {
+                        docElm.webkitRequestFullScreen();
+                    } else if (docElm.msRequestFullscreen) {
+                        docElm.msRequestFullscreen();
+                    } else {
+                        defer.reject(new Error('Fullscreen API is not supported'));
+                        return defer.promise();
+                    }
+                    defer.resolve(true);
+                } catch (e) {
+                    defer.reject(e);
+                }
                 return defer.promise();
             }
 
             this.fullClose = function () {
-                if (this.isFullscreen()) {
-                    if (document.exitFullscreen) {
-                        document.exitFullscreen();
-                    } else if (document.mozCancelFullScreen) {
-                        document.mozCancelFullScreen();
-                    } else if (document.webkitCancelFullScreen) {
-                        document.webkitCancelFullScreen();
-                    } else if (document.msExitFullscreen) {
-                        document.msExitFullscreen();
+                var defer = $.Deferred();
+                try {
+                    if (this.isFullscreen()) {
+                        if (document.exitFullscreen) {
+                            ignoreRejection(document.exitFullscreen());
+                        } else if (document.mozCancelFullScreen) {
+                            document.mozCancelFullScreen();
+                        } else if (document.webkitCancelFullScreen) {
+                            document.webkitCancelFullScreen();
+                        } else if (document.msExitFullscreen) {
+                            document.msExitFullscreen();
+                        }
                     }
+                    defer.resolve(true);
+                } catch (e) {
+                    defer.reject(e);
                 }
-                defer.resolve("返回值");
                 return defer.promise();
             }
 
@@ -55,6 +72,6 @@ layui.define(['jquery', 'element'],
                     document.webkitFullscreenElement || false;
             }
         };
-        
+
         exports('fullscreen', fullScreen);
     })

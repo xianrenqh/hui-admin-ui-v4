@@ -1,11 +1,40 @@
-layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
+layui.define(['jquery', 'element', 'dropdown', 'layer', 'page', 'tools', 'lang'], function (exports) {
 	"use strict";
 
 	var MOD_NAME = 'tabPage',
 		$ = layui.jquery,
+		layer = layui.layer,
 		dropdown = layui.dropdown,
 		element = layui.element,
-		page = layui.page;
+		page = layui.page,
+		lang = layui.lang,
+		escapeHtml = layui.tools.escapeHtml;
+
+	/** 属性值中的双引号需要额外转义，避免拼出的标签被截断 */
+	function escapeAttr(value) {
+		return escapeHtml(value).replace(/"/g, '&quot;');
+	}
+
+	/** 英文环境下优先使用条目的 titleEn，缺失时回退到 title */
+	function pickTitle(item) {
+		var english = lang.get().indexOf('en') === 0;
+		return english && item.titleEn ? item.titleEn : item.title;
+	}
+
+	/** 标签标题的中英文数据属性，供 refreshTitles() 在语言切换时改写文本 */
+	function titleDataAttrs(item) {
+		var attrs = ' data-title-zh="' + escapeAttr(item.title || '') + '"';
+		if (item.titleEn) attrs += ' data-title-en="' + escapeAttr(item.titleEn) + '"';
+		return attrs;
+	}
+
+	/** 页面加载失败提示 */
+	function loadFailedText(xhr) {
+		return lang.t('tab.loadFailed', {
+			status: (xhr && xhr.status) || '',
+			statusText: (xhr && xhr.statusText) || ''
+		});
+	}
 
 	var tabPage = function (opt) {
 		this.option = opt;
@@ -14,6 +43,17 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 	var tabData = new Array();
 	var tabDataCurrent = 0;
 	var contextTabDOM;
+	var currentOption;
+
+	function persistTabData() {
+		if (!currentOption || !currentOption.session) return;
+		try {
+			sessionStorage.setItem(currentOption.elem + "-pear-tab-page-data", JSON.stringify(tabData));
+			sessionStorage.setItem(currentOption.elem + "-pear-tab-page-data-current", tabDataCurrent);
+		} catch (e) {
+			console.warn('[pear.tabPage] 标签缓存写入失败:', e);
+		}
+	}
 
 	tabPage.prototype.render = function (opt) {
 
@@ -30,21 +70,33 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 			width: opt.width || "100%",
 			closeEvent: opt.closeEvent,
 			tabMax: opt.tabMax,
+			scopeId: opt.scopeId === true || opt.scopeId === "true"
 		}
 
+		currentOption = option;
+
 		if (option.session) {
-			if (sessionStorage.getItem(option.elem + "-pear-tab-page-data") != null) {
-				tabData = JSON.parse(sessionStorage.getItem(option.elem + "-pear-tab-page-data"));
-				option.data = JSON.parse(sessionStorage.getItem(option.elem + "-pear-tab-page-data"));
-				tabDataCurrent = sessionStorage.getItem(option.elem + "-pear-tab-page-data-current");
-				tabData.forEach(function (item, index) {
-					if (item.id == tabDataCurrent) {
-						option.index = index;
-					}
-				})
+			var cached = sessionStorage.getItem(option.elem + "-pear-tab-page-data");
+			if (cached != null) {
+				try {
+					tabData = JSON.parse(cached) || [];
+					option.data = JSON.parse(cached) || [];
+					tabDataCurrent = sessionStorage.getItem(option.elem + "-pear-tab-page-data-current");
+					tabData.forEach(function (item, index) {
+						if (item.id == tabDataCurrent) {
+							option.index = index;
+						}
+					})
+				} catch (e) {
+					console.warn('[pear.tabPage] 标签缓存解析失败，已忽略:', e);
+					tabData = opt.data;
+					option.data = opt.data;
+				}
 			} else {
 				tabData = opt.data;
 			}
+		} else {
+			tabData = opt.data;
 		}
 
 		var lastIndex;
@@ -63,6 +115,12 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 		$(window).on("resize." + option.elem, function () { updateRollState(option); });
 		updateRollState(option);
 
+		if (!tabDataCurrent) {
+			var activeItem = option.data[option.index] || option.data[0];
+			tabDataCurrent = activeItem ? activeItem.id : 0;
+		}
+		page.setActive(tabDataCurrent || '_single');
+
 		// 修复：异步填充面板（激活页优先；preload=true 时并行预载其余）
 		$.each(option.data, function (i, item) {
 			if (item.type === "_iframe") return;
@@ -80,21 +138,23 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 
 		closeEvent(option);
 
-		option.success(sessionStorage.getItem(option.elem + "-pear-tab-page-data-current"));
+		option.success(tabDataCurrent || null);
 
-		dropdown.render({
+		var closeMenuData = [{
+			title: lang.t('tab.closeCurrent'),
+			id: 1
+		}, {
+			title: lang.t('tab.closeOther'),
+			id: 2
+		}, {
+			title: lang.t('tab.closeAll'),
+			id: 3
+		}];
+
+		var closeMenu = dropdown.render({
 			elem: `#${option.elem} .layui-tab-control > .layui-icon-down`,
 			trigger: 'hover',
-			data: [{
-				title: '关 闭 当 前',
-				id: 1
-			}, {
-				title: '关 闭 其 他',
-				id: 2
-			}, {
-				title: '关 闭 全 部',
-				id: 3
-			}],
+			data: closeMenuData,
 			click: function (obj) {
 
 				const id = obj.id;
@@ -106,7 +166,7 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 						var currentId = currentTab.attr("lay-id");
 						tabDelete(option.elem, currentId, option.closeEvent, option);
 					} else {
-						layer.msg("当前页面不允许关闭", {
+						layer.msg(lang.t('tab.cannotClose'), {
 							icon: 3,
 							time: 1000
 						})
@@ -137,15 +197,25 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 			}
 		})
 
+		// 语言切换后刷新下拉词条；旧版 dropdown 无 reload 时，直接改数据也能让下次展开重新读取
+		$(document).off('hui:langchange.' + option.elem).on('hui:langchange.' + option.elem, function () {
+			closeMenuData[0].title = lang.t('tab.closeCurrent');
+			closeMenuData[1].title = lang.t('tab.closeOther');
+			closeMenuData[2].title = lang.t('tab.closeAll');
+			if (closeMenu && typeof closeMenu.reload === 'function') {
+				closeMenu.reload({ data: closeMenuData });
+			}
+		});
+
 		$("body .layui-tab[lay-filter='" + option.elem + "'] .layui-tab-title").on("contextmenu", "li",
 			function (e) {
 				var top = e.clientY;
 				var left = e.clientX;
-				var menuWidth = 100;
+				var menuWidth = 150;
 				var menu = `<ul>
-								<li class='item' id='${option.elem}closeThis'>关闭当前</li>
-								<li class='item' id='${option.elem}closeOther'>关闭其他</li>
-								<li class='item' id='${option.elem}closeAll'>关闭所有</li>
+								<li class='item' id='${option.elem}closeThis'>${escapeHtml(lang.t('tab.closeCurrent'))}</li>
+								<li class='item' id='${option.elem}closeOther'>${escapeHtml(lang.t('tab.closeOther'))}</li>
+								<li class='item' id='${option.elem}closeAll'>${escapeHtml(lang.t('tab.closeAll'))}</li>
 							</ul>`;
 
 				contextTabDOM = $(this);
@@ -211,9 +281,32 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 			// 修复：切换到已加载标签时同步 page 的活动标签 id，避免 getActive()/register() 拿到旧值
 			page.setActive(id);
 
-			sessionStorage.setItem(option.elem + "-pear-tab-page-data-current", id);
+			// 通知面板由隐藏变为可见，供 page.onVisible 等延迟初始化逻辑复查尺寸
+			$("#" + elem + " [id='" + id + "']").trigger("hui:panelshow");
+
+			tabDataCurrent = id;
+			persistTabData();
 			callback(id);
 		});
+	}
+
+	/**
+	 * @since 4.0.16
+	 *
+	 * 语言切换后按 span[data-title-zh] / [data-title-en] 改写标签标题
+	 * （两个标题在创建标签时由菜单数据一次性写入，切换只改文本不改数据）
+	 */
+	tabPage.prototype.refreshTitles = function () {
+		var english = lang.get().indexOf('en') === 0;
+		var elem = this.option.elem;
+		$(".layui-tab[lay-filter='" + elem + "'] .layui-tab-title span.title").each(function () {
+			var $span = $(this);
+			var zh = $span.attr("data-title-zh") || $span.text();
+			var en = $span.attr("data-title-en");
+			var text = english && en ? en : zh;
+			if ($span.text().trim() !== text) $span.text(text);
+		});
+		return this;
 	}
 
 	tabPage.prototype.positionTab = function () {
@@ -234,11 +327,14 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 	tabPage.prototype.clear = function () {
 		sessionStorage.removeItem(this.option.elem + "-pear-tab-page-data");
 		sessionStorage.removeItem(this.option.elem + "-pear-tab-page-data-current");
+		tabData = [];
+		tabDataCurrent = 0;
 	}
 
 	tabPage.prototype.changeTabTitleById = function (id, title) {
 		var currentTab = $(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title [lay-id='" + id + "'] .title");
-		currentTab.html(title);
+		// 运行时改名视为新的基准标题，避免语言切换后又被 data-title-zh 覆盖回旧值
+		currentTab.text(title).attr("data-title-zh", title).removeAttr("data-title-en");
 	}
 
 	/**
@@ -304,85 +400,62 @@ layui.define(['jquery', 'element', 'dropdown', 'page'], function (exports) {
 	 * @param opt 内容
 	 */
 	tabPage.prototype.changePage = function (opt) {
+		var self = this;
+		var isIframe = opt.type === "_iframe";
+		var url = String(opt.url || '');
+		if (isIframe && /^\s*(?:javascript|vbscript):/i.test(url)) {
+			layer.msg(lang.t('tab.unsupportedUrl'), { icon: 2, time: 1000 });
+			return false;
+		}
 
+		var safeTitle = escapeHtml(pickTitle(opt));
+		var safeId = escapeHtml(opt.id);
+		var safeUrl = escapeHtml(url);
+		var safeType = escapeHtml(opt.type);
 		var title = `<span class="pear-tab-page-active"></span>
-					 <span class="${opt.close ? 'able-close' : 'disable-close'} title">${opt.title}</span>
-					 <i class="layui-icon layui-unselect layui-tab-close">ဆ</i>`;
+					 <span class="${opt.close ? 'able-close' : 'disable-close'} title"${titleDataAttrs(opt)}>${safeTitle}</span>
+					 <i class="layui-icon layui-unselect layui-tab-close" role="button" tabindex="0" data-i18n-title="tab.closeTab" data-i18n-aria="tab.closeTab" title="${escapeHtml(lang.t('tab.closeTab'))}" aria-label="${escapeHtml(lang.t('tab.closeTab'))}">ဆ</i>`;
 
-		if ($(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]").length <=
-			0) {
-
-			var that = this;
-
-if (opt.type === "_iframe") {
-
-					element.tabAdd(this.option.elem, {
-						id: opt.id,
-						title: title,
-						content: `<iframe id="${opt.id}" type="${opt.type}" data-frameid="${opt.id}" scrolling="auto" frameborder="0" src="${opt.url}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`
-					});
-
-				} else {
-					// 修复：异步加载，不再 async:false 卡 UI
-					element.tabAdd(this.option.elem, {
-						id: opt.id,
-						title: title,
-						content: `<div id="${opt.id}" type="${opt.type}" data-frameid="${opt.id}" data-src="${opt.url}" data-loaded="0"></div>`
-					});
-					fillPanel(this.option, { id: opt.id, url: opt.url, type: opt.type });
-				}
-
-			tabData.push(opt);
-			sessionStorage.setItem(that.option.elem + "-pear-tab-page-data", JSON.stringify(tabData));
-			sessionStorage.setItem(that.option.elem + "-pear-tab-page-data-current", opt.id);
-
-		} else {
-
-			var isData = false;
-			$.each($(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]"),
-				function () {
-					if ($(this).attr("lay-id") == opt.id) {
-						isData = true;
-					}
-				})
-
-			if (isData == false) {
-
-				if (this.option.tabMax != false) {
-					if ($(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]")
-						.length >= this.option.tabMax) {
-						layer.msg("最多打开" + this.option.tabMax + "个标签页", {
-							icon: 2,
-							time: 1000,
-							shift: 6
-						});
-						return false;
-					}
-				}
-
-var that = this;
-					if (opt.type === "_iframe") {
-						element.tabAdd(this.option.elem, {
-							id: opt.id,
-							title: title,
-							content: `<iframe id="${opt.id}" type="${opt.type}" data-frameid="${opt.id}" scrolling="auto" frameborder="0" src="${opt.url}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`
-						});
-					} else {
-						// 修复：异步加载，不再 async:false 卡 UI
-						element.tabAdd(this.option.elem, {
-							id: opt.id,
-							title: title,
-							content: `<div id="${opt.id}" type="${opt.type}" data-frameid="${opt.id}" data-src="${opt.url}" data-loaded="0"></div>`
-						});
-						fillPanel(this.option, { id: opt.id, url: opt.url, type: opt.type });
-					}
-				tabData.push(opt);
-				sessionStorage.setItem(that.option.elem + "-pear-tab-page-data", JSON.stringify(tabData));
-				sessionStorage.setItem(that.option.elem + "-pear-tab-page-data-current", opt.id);
+		function addTab() {
+			element.tabAdd(self.option.elem, {
+				id: opt.id,
+				title: title,
+				content: isIframe
+					? `<iframe id="${safeId}" type="${safeType}" data-frameid="${safeId}" scrolling="auto" frameborder="0" src="${safeUrl}" style="width:100%;height:100%;" allowfullscreen="true"></iframe>`
+					: `<div id="${safeId}" type="${safeType}" data-frameid="${safeId}" data-src="${safeUrl}" data-loaded="0"></div>`
+			});
+			if (!isIframe) {
+				// 异步加载，不再 async:false 卡 UI
+				fillPanel(self.option, { id: opt.id, url: url, type: opt.type });
 			}
+			tabData.push(opt);
+			tabDataCurrent = opt.id;
+			persistTabData();
+		}
+
+		var isData = false;
+		$.each($(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]"),
+			function () {
+				if ($(this).attr("lay-id") == opt.id) {
+					isData = true;
+				}
+			})
+
+		if (isData == false) {
+			if (this.option.tabMax != false &&
+				$(".layui-tab[lay-filter='" + this.option.elem + "'] .layui-tab-title li[lay-id]").length >= this.option.tabMax) {
+				layer.msg(lang.t('tab.maxLimit', { n: this.option.tabMax }), {
+					icon: 2,
+					time: 1000,
+					shift: 6
+				});
+				return false;
+			}
+			addTab();
 		}
 		element.tabChange(this.option.elem, opt.id);
-		sessionStorage.setItem(this.option.elem + "-pear-tab-page-data-current", opt.id);
+		tabDataCurrent = opt.id;
+		persistTabData();
 		// 新开标签可能触发溢出，刷新滚动钮显隐/禁用态
 		updateRollState(this.option);
 	}
@@ -420,67 +493,66 @@ var that = this;
 			page.destroy(pid);
 			$panel.attr("data-loaded", "0").empty();
 			page.setActive(pid);
-			page.loadHtml($panel.attr("data-src")).then(function (html) {
-				page.injectHtml(html, $panel, $panel.attr("data-src"));
-				$panel.attr("data-loaded", "1");
-				element.init();
-				if ($iframeLoad != undefined) {
-					$iframeLoad.fadeOut(300, function () {
-						$iframeLoad.css({ display: "none" });
-					});
-				}
+			var src = $panel.attr("data-src");
+			page.loadHtml(src).then(function (html) {
+				if (!$panel.closest('body').length) return;
+				return page.injectHtml(html, $panel, src).then(function () {
+					if (!$panel.closest('body').length) return;
+					$panel.attr("data-loaded", "1");
+					element.init();
+					if ($iframeLoad != undefined) {
+						$iframeLoad.fadeOut(300, function () {
+							$iframeLoad.css({ display: "none" });
+						});
+					}
+				});
 			}).catch(function (xhr) {
 				if ($iframeLoad != undefined) $iframeLoad.fadeOut(200);
-				return layer.msg('Status:' + ((xhr && xhr.status) || '') + '，' + ((xhr && xhr.statusText) || '') + '，请稍后再试！');
+				return layer.msg(loadFailedText(xhr));
 			});
 		}
 	}
 
 	function tabDelete(elem, id, callback) {
-		var tabTitle = $(".layui-tab[lay-filter='" + elem + "']").find(".layui-tab-title");
-		var removeTab = tabTitle.find("li[lay-id='" + id + "']");
+		var $box = $(".layui-tab[lay-filter='" + elem + "']");
+		var removeTab = $box.find(".layui-tab-title li[lay-id='" + id + "']");
+		if (!removeTab.length) return false;
+
+		var wasActive = removeTab.hasClass("layui-this");
 		var nextNode = removeTab.next("li");
+		var prevNode = removeTab.prev("li");
 
 		// 修复：关闭标签时销毁业务页生命周期（定时器/事件/弹层），防内存泄漏
 		page.destroy(String(id));
 
-		if (!removeTab.hasClass("layui-this")) {
-			removeTab.remove();
-			var tabContent = $(".layui-tab[lay-filter='" + elem + "']").find("*[id='" + id + "']")
-				.parent();
-			tabContent.remove();
-
-			tabData = JSON.parse(sessionStorage.getItem(elem + "-pear-tab-page-data"));
-			tabDataCurrent = sessionStorage.getItem(elem + "-pear-tab-page-data-current");
-			tabData = tabData.filter(function (item) {
-				return item.id != id;
-			})
-			sessionStorage.setItem(elem + "-pear-tab-page-data", JSON.stringify(tabData));
-			return false;
-		}
-
-		var currId;
-		if (nextNode.length) {
-			nextNode.addClass("layui-this");
-			currId = nextNode.attr("lay-id");
-			$("#" + elem + " [id='" + currId + "']").parent().addClass("layui-show");
-		} else {
-			var prevNode = removeTab.prev("li");
-			prevNode.addClass("layui-this");
-			currId = prevNode.attr("lay-id");
-			$("#" + elem + " [id='" + currId + "']").parent().addClass("layui-show");
-		}
-		callback(currId);
-		tabData = JSON.parse(sessionStorage.getItem(elem + "-pear-tab-page-data"));
-		tabDataCurrent = sessionStorage.getItem(elem + "-pear-tab-page-data-current");
 		tabData = tabData.filter(function (item) {
 			return item.id != id;
 		})
-		sessionStorage.setItem(elem + "-pear-tab-page-data", JSON.stringify(tabData));
-		sessionStorage.setItem(elem + "-pear-tab-page-data-current", currId);
+
 		removeTab.remove();
-		var tabContent = $(".layui-tab[lay-filter='" + elem + "']").find("*[id='" + id + "']").parent();
+		var tabContent = $box.find("*[id='" + id + "']").parent();
 		tabContent.remove();
+
+		if (wasActive) {
+			var currId;
+			if (nextNode.length) {
+				currId = nextNode.attr("lay-id");
+			} else if (prevNode.length) {
+				currId = prevNode.attr("lay-id");
+			}
+			if (currId != null) {
+				(nextNode.length ? nextNode : prevNode).addClass("layui-this");
+				$("#" + elem + " [id='" + currId + "']").parent().addClass("layui-show");
+				tabDataCurrent = currId;
+				page.setActive(currId);
+				if (typeof callback === "function") callback(currId);
+			} else {
+				tabDataCurrent = 0;
+				page.setActive('_single');
+			}
+		}
+
+		persistTabData();
 		// 关闭标签后可能不再溢出，刷新滚动钮显隐/禁用态
 		updateRollState({ elem: elem });
 	}
@@ -507,9 +579,9 @@ var that = this;
 		var content = '<div class="layui-tab-content">';
 		var loading = '<div class="pear-tab-page-loading"><div class="ball-loader"><span></span><span></span><span></span><span></span></div></div>'
 		var control = `<div class="layui-tab-control">
-							<li class="layui-tab-prev layui-icon layui-icon-left"></li>
-							<li class="layui-tab-next layui-icon layui-icon-right"></li>
-							<li class="layui-tab-tool layui-icon layui-icon-down"></li>
+							<li class="layui-tab-prev layui-icon layui-icon-left" data-i18n-title="tab.scrollLeft" data-i18n-aria="tab.scrollLeft" title="${escapeHtml(lang.t('tab.scrollLeft'))}" aria-label="${escapeHtml(lang.t('tab.scrollLeft'))}"></li>
+							<li class="layui-tab-next layui-icon layui-icon-right" data-i18n-title="tab.scrollRight" data-i18n-aria="tab.scrollRight" title="${escapeHtml(lang.t('tab.scrollRight'))}" aria-label="${escapeHtml(lang.t('tab.scrollRight'))}"></li>
+							<li class="layui-tab-tool layui-icon layui-icon-down" data-i18n-title="tab.tabActions" data-i18n-aria="tab.tabActions" title="${escapeHtml(lang.t('tab.tabActions'))}" aria-label="${escapeHtml(lang.t('tab.tabActions'))}"></li>
 						</div>`;
 
 		// 处 理 选 项 卡 头 部
@@ -517,24 +589,30 @@ var that = this;
 
 		$.each(option.data, function (i, item) {
 
-			var titleItem = `<li lay-id="${item.id}" class="${option.index == index ? 'layui-this' : ''}">
+			var itemId = escapeHtml(item.id);
+			var itemUrl = escapeHtml(item.url);
+			var itemType = escapeHtml(item.type);
+			var isIframe = item.type === "_iframe";
+			var titleItem = `<li lay-id="${itemId}" class="${option.index == index ? 'layui-this' : ''}">
 								<span class="pear-tab-page-active"></span>
-								<span class="${item.close ? 'able-close' : 'disable-close'} title">
-									${item.title}
+								<span class="${item.close ? 'able-close' : 'disable-close'} title"${titleDataAttrs(item)}>
+									${escapeHtml(pickTitle(item))}
 								</span>
-                                <i class="layui-icon layui-unselect layui-tab-close">ဆ</i></li>`;
+                                <i class="layui-icon layui-unselect layui-tab-close" role="button" tabindex="0" data-i18n-title="tab.closeTab" data-i18n-aria="tab.closeTab" title="${escapeHtml(lang.t('tab.closeTab'))}" aria-label="${escapeHtml(lang.t('tab.closeTab'))}">ဆ</i></li>`;
 
 			headers += titleItem;
 
-			if (item.type === "_iframe") {
-
-				content += `<div class="${option.index == index ? 'layui-show' : ''} layui-tab-item"><iframe id="${item.id}" type="${item.type}" data-frameid="${item.id}" scrolling="auto" frameborder="0" src="${item.url}" style="width:100%;height:100%;" allowfullscreen="true"></iframe></div>`
-
+			if (isIframe) {
+				if (/^\s*(?:javascript|vbscript):/i.test(String(item.url || ''))) {
+					content += `<div class="${option.index == index ? 'layui-show' : ''} layui-tab-item"><div class="pear-page-error" data-i18n="tab.unsupportedUrl">${escapeHtml(lang.t('tab.unsupportedUrl'))}</div></div>`;
+				} else {
+					content += `<div class="${option.index == index ? 'layui-show' : ''} layui-tab-item"><iframe id="${itemId}" type="${itemType}" data-frameid="${itemId}" scrolling="auto" frameborder="0" src="${itemUrl}" style="width:100%;height:100%;" allowfullscreen="true"></iframe></div>`
+				}
 			} else {
 
 				// 修复：去掉同步 Ajax（async:false 会卡死 UI）。
 				// 先放占位容器，稍后由 fillPanel 异步填充（激活页优先，preload 控制其余）。
-				content += `<div class="${option.index == index ? 'layui-show' : ''} layui-tab-item"><div id="${item.id}" type="${item.type}" data-frameid="${item.id}" data-src="${item.url}" data-loaded="0"></div></div>`;
+				content += `<div class="${option.index == index ? 'layui-show' : ''} layui-tab-item"><div id="${itemId}" type="${itemType}" data-frameid="${itemId}" data-src="${itemUrl}" data-loaded="0"></div></div>`;
 			}
 
 			index++;
@@ -588,6 +666,13 @@ var that = this;
 			var layid = $(this).parent().attr("lay-id");
 			tabDelete(option.elem, layid, option.closeEvent, option);
 		})
+		// 关闭按钮是 <i>，补键盘操作（Enter / 空格），避免只能鼠标点击
+		$(".layui-tab[lay-filter='" + option.elem + "']").on("keydown", ".layui-tab-close", function (event) {
+			if (event.keyCode === 13 || event.keyCode === 32) {
+				event.preventDefault();
+				$(this).trigger("click");
+			}
+		})
 	}
 
 	/**
@@ -607,16 +692,20 @@ var that = this;
 
 		// 透传可选 id 隔离开关
 		page.option.scopeId = option.scopeId === true;
-		page.setActive(item.id);
 		return page.loadHtml(item.url).then(function (html) {
-			page.injectHtml(html, $panel, item.url);
-			$panel.attr("data-loaded", "1").removeAttr("data-loading");
-			element.init();
+			// 标签可能在请求期间已被关闭
+			if (!$panel.closest('body').length) return false;
+			return page.injectHtml(html, $panel, item.url).then(function () {
+				if (!$panel.closest('body').length) return false;
+				$panel.attr("data-loaded", "1").removeAttr("data-loading");
+				element.init();
+				return true;
+			});
 		}).catch(function (xhr) {
+			if (!$panel.closest('body').length) return;
 			$panel.attr("data-loaded", "1").removeAttr("data-loading");
-			$panel.html('<div class="pear-page-error">Status:' + ((xhr && xhr.status) || '') +
-				'，' + ((xhr && xhr.statusText) || '') + '，请稍后再试！</div>');
-			layer.msg('Status:' + ((xhr && xhr.status) || '') + '，' + ((xhr && xhr.statusText) || '') + '，请稍后再试！');
+			$panel.html('<div class="pear-page-error">' + escapeHtml(loadFailedText(xhr)) + '</div>');
+			layer.msg(loadFailedText(xhr));
 		});
 	}
 

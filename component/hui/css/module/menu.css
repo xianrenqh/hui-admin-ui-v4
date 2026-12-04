@@ -275,3 +275,10 @@
 	display: inline-block;
 	vertical-align: middle;
 }
+.pear-menu-error {
+	padding: 28px 20px;
+	color: #999;
+	font-size: 13px;
+	line-height: 1.8;
+	text-align: center;
+}

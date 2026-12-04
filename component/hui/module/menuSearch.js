@@ -1,4 +1,4 @@
-layui.define(['jquery', 'tools'], function (exports) {
+layui.define(['jquery', 'tools', 'layer', 'form', 'lang'], function (exports) {
 	"use strict";
 
 	/**
@@ -8,6 +8,10 @@ layui.define(['jquery', 'tools'], function (exports) {
 	 * */
 	var MOD_NAME = 'menuSearch',
 		tools = layui.tools,
+		layer = layui.layer,
+		form = layui.form,
+		lang = layui.lang,
+		escapeHtml = tools.escapeHtml,
 		$ = layui.jquery;
 
 	var menuSearch = function (opt) {
@@ -36,16 +40,16 @@ layui.define(['jquery', 'tools'], function (exports) {
 				      <div class="layui-input-prefix">
 				        <i class="layui-icon layui-icon-search"></i>
 				      </div>
-				      <input type="text" name="menuSearch" value="" placeholder="搜索菜单" autocomplete="off" class="layui-input" lay-affix="clear">
+				      <input type="text" name="menuSearch" value="" data-i18n-placeholder="search.placeholder" placeholder="${escapeHtml(lang.t('search.placeholder'))}" autocomplete="off" class="layui-input" lay-affix="clear">
 				    </div>
 				  </div>
-				  <div class="menu-search-no-data">暂 无 信 息</div>
+				  <div class="menu-search-no-data" data-i18n="search.noData">${escapeHtml(lang.t('search.noData'))}</div>
 				  <ul class="menu-search-list">
 				  </ul>
 				  <div class="menu-search-tips">
 				    <div>
-				      <span class="mr-1">选择</span><kbd class="mr-1 w-5"> ↑ </kbd><kbd class="mr-5 w-5"> ↓ </kbd>
-				      <span class="mr-1">确定</span><kbd class="mr-5"> Enter </kbd><span class="mr-1">关闭</span><kbd class="mr-1"> Esc </kbd>
+				      <span class="mr-1" data-i18n="search.select">${escapeHtml(lang.t('search.select'))}</span><kbd class="mr-1 w-5"> ↑ </kbd><kbd class="mr-5 w-5"> ↓ </kbd>
+				      <span class="mr-1" data-i18n="search.confirm">${escapeHtml(lang.t('search.confirm'))}</span><kbd class="mr-5"> Enter </kbd><span class="mr-1" data-i18n="search.close">${escapeHtml(lang.t('search.close'))}</span><kbd class="mr-1"> Esc </kbd>
 				    </div>
 				  </div>
 				</div>`
@@ -69,6 +73,7 @@ layui.define(['jquery', 'tools'], function (exports) {
 					var $noData = $(".menu-search-no-data");
 					var $list = $(".menu-search-list");
 					var menuData = options.dataProvider();
+					form.render();
 
 					$layer.css("border-radius", "6px");
 					$input.off("focus").focus();
@@ -93,17 +98,23 @@ layui.define(['jquery', 'tools'], function (exports) {
 					}, 500)
 					)
 
+					// 列表项选中：点击与回车共用，避免两条分支漏改字段
+					function chooseFrom($li) {
+						if ($li.attr("smenu-type") !== "1") return false;
+						options.select({
+							id: $li.attr("smenu-id"),
+							title: $li.attr("smenu-title"),
+							titleEn: $li.attr("smenu-title-en") || undefined,
+							url: $li.attr("smenu-url"),
+							type: $li.attr("smenu-type"),
+							openType: $li.attr("smenu-open-type")
+						});
+						return true;
+					}
+
 					// 列表点击事件
 					$list.off("click").on("click", "li", function () {
-						var id = $(this).attr("smenu-id");
-						var title = $(this).attr("smenu-title");
-						var url = $(this).attr("smenu-url");
-						var type = $(this).attr("smenu-type");
-						var openType = $(this).attr("smenu-open-type");
-
-						options.select({ id, title, url, type, openType });
-
-						layer.close(layeridx);
+						if (chooseFrom($(this))) layer.close(layeridx);
 					})
 
 					$list.off('mouseenter').on("mouseenter", "li", function () {
@@ -115,18 +126,11 @@ layui.define(['jquery', 'tools'], function (exports) {
 
 					// 监听键盘事件
 					$('.menu-search-content').off("keydown").keydown(function (e) {
-						if (e.keyCode === 13 || e.keyCode === 32) {
+						if (e.keyCode === 13) {
 							e.preventDefault();
 							var that = $(".menu-search-list li.this");
-							var id = that.attr("smenu-id");
-							var title = that.attr("smenu-title");
-							var url = that.attr("smenu-url");
-							var type = that.attr("smenu-type");
-							var openType = that.attr("smenu-open-type");
-
-							options.select({ id, title, url, type, openType });
-
-							layer.close(layeridx);
+							if (!that.length) return;
+							if (chooseFrom(that)) layer.close(layeridx);
 						} else if (e.keyCode === 38) {
 							e.preventDefault();
 							var prevEl = $(".menu-search-list li.this").prev();
@@ -165,8 +169,9 @@ layui.define(['jquery', 'tools'], function (exports) {
 	var createList = function (data) {
 		var listHtml = '';
 		$.each(data, function (index, item) {
-			listHtml += `<li smenu-open-type="${item.info.openType}" smenu-id="${item.info.id}" smenu-icon="'${item.info.icon}" smenu-url="${item.info.href}" smenu-title="${item.info.title}" smenu-type="${item.info.type}">
-			   <span><i style="margin-right:10px" class="${item.info.icon}"></i>${item.path}</span>
+			var info = item.info || {};
+			listHtml += `<li smenu-open-type="${escapeHtml(info.openType)}" smenu-id="${escapeHtml(info.id)}" smenu-icon="${escapeHtml(info.icon)}" smenu-url="${escapeHtml(info.href)}" smenu-title="${escapeHtml(info.title)}" smenu-title-en="${escapeHtml(info.titleEn || '')}" smenu-type="${escapeHtml(info.type)}">
+			   <span><i style="margin-right:10px" class="${escapeHtml(info.icon)}"></i>${escapeHtml(item.path)}</span>
 			   <i class="layui-icon layui-icon-right"></i>
 			 </li>`
 		})
@@ -180,19 +185,26 @@ layui.define(['jquery', 'tools'], function (exports) {
 	 */
 	var tiledHandle = function (data) {
 		var tiledMenus = [];
+		var english = lang.get().indexOf('en') === 0;
+		var displayTitle = function (item) {
+			return english && item.titleEn ? item.titleEn : item.title;
+		};
 		var treeTiled = function (data, content) {
 			var path = "";
 			var separator = " / ";
 			if (!content) content = "";
 			$.each(data, function (index, item) {
 				if (item.children && item.children.length) {
-					path += content + item.title + separator;
+					path += content + displayTitle(item) + separator;
 					var childPath = treeTiled(item.children, path);
 					path += childPath;
 					if (!childPath) path = ""; // 重置路径
 				} else {
-					path += content + item.title
-					tiledMenus.push({ path: path, info: item });
+					path += content + displayTitle(item)
+					// 目录节点（type: 0）不可跳转，不进入搜索结果
+					if (item.type == 1) {
+						tiledMenus.push({ path: path, info: item });
+					}
 					path = ""; //重置路径
 				}
 			})
@@ -210,19 +222,25 @@ layui.define(['jquery', 'tools'], function (exports) {
 	 */
 	var filterHandle = function (filterData, val) {
 		if (!val) return [];
+		var keyword = String(val).toLowerCase();
 		var filteredMenus = [];
 		filterData = $.extend(true, {}, filterData);
+		// 中英文标题都参与匹配，切换语言后仍可用任一语言检索
+		var hit = function (item) {
+			var haystack = (String(item.title || '') + ' ' + String(item.titleEn || '')).toLowerCase();
+			return haystack.indexOf(keyword) >= 0;
+		};
 		$.each(filterData, function (index, item) {
 			if (item.children && item.children.length) {
 				var children = filterHandle(item.children, val)
 				var obj = $.extend({}, item, { children: children });
 				if (children && children.length) {
 					filteredMenus.push(obj);
-				} else if (item.title.indexOf(val) >= 0) {
+				} else if (hit(item)) {
 					item.children = []; // 父级匹配但子级不匹配,就去除子级
 					filteredMenus.push($.extend({}, item));
 				}
-			} else if (item.title.indexOf(val) >= 0) {
+			} else if (hit(item)) {
 				filteredMenus.push(item);
 			}
 		})

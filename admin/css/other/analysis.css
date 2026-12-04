@@ -1,65 +1,265 @@
+/* ============================================================
+ * 分析页仪表盘样式（analysis.css）
+ * 参考现代清透 SaaS 彩徽 KPI 卡片风格
+ * ============================================================ */
+
 .top-panel {
-	border-radius: 4px;
-	text-align: center;
+	border-radius: var(--hui-radius-card, 14px);
+	transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+	cursor: default;
 }
 
-.top-panel>.layui-card-body {
-	height: 60px;
+.top-panel:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--hui-shadow-card-hover) !important;
+}
+
+/* 首卡：柔和主题色渐变高亮 + 清晰边框 */
+.top-panel.top-panel-primary {
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--global-primary-color, #16baaa) 14%, var(--hui-bg-card, #ffffff)) 0%,
+		color-mix(in srgb, var(--global-primary-color, #16baaa) 4%, var(--hui-bg-card, #ffffff)) 100%
+	) !important;
+	border: 1.5px solid color-mix(in srgb, var(--global-primary-color, #16baaa) 55%, var(--hui-border)) !important;
+}
+
+.top-panel-flex {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 18px 20px !important;
+	min-height: 92px;
+	box-sizing: border-box;
+}
+
+.top-panel-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	text-align: left;
+}
+
+.top-panel-label {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--hui-text-secondary);
+	line-height: 1.2;
 }
 
 .top-panel-number {
-	line-height: 60px;
-	font-size: 29px;
-	border-right: 1px solid #eceff9;
+	line-height: 1.15;
+	font-size: 28px;
+	font-weight: 700;
+	letter-spacing: -0.5px;
+	font-variant-numeric: tabular-nums;
+	border: none !important;
+	color: var(--hui-text-primary);
 }
 
-.top-panel-tips {
-	padding-left: 8px;
-	padding-top: 16px;
-	line-height: 30px;
-	font-size: 12px;
+.top-panel-success .top-panel-number {
+	color: #059669;
 }
 
-.top-panel-tips i {
-	font-size: 33px;
+.top-panel-info .top-panel-number {
+	color: #2563eb;
 }
 
-.top-panel-tips svg {
-	margin-top: -12px;
-	width: 50px;
-	height: 50px;
+.top-panel-warn .top-panel-number {
+	color: #d97706;
 }
 
+.pear-admin.pear-admin-dark .top-panel-success .top-panel-number {
+	color: #34d399;
+}
+
+.pear-admin.pear-admin-dark .top-panel-info .top-panel-number {
+	color: #60a5fa;
+}
+
+.pear-admin.pear-admin-dark .top-panel-warn .top-panel-number {
+	color: #fbbf24;
+}
+
+/* 右侧圆角方徽标 */
+.top-panel-badge {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	transition: transform 0.25s ease;
+}
+
+.top-panel-badge .layui-icon {
+	font-size: 22px;
+}
+
+.top-panel:hover .top-panel-badge {
+	transform: scale(1.06);
+}
+
+.top-panel-badge.badge-primary {
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 16%, transparent);
+	color: var(--global-primary-color, #16baaa);
+}
+
+.top-panel-badge.badge-success {
+	background-color: rgba(16, 185, 129, 0.13);
+	color: #10b981;
+}
+
+.top-panel-badge.badge-info {
+	background-color: rgba(37, 99, 235, 0.12);
+	color: #2563eb;
+}
+
+.top-panel-badge.badge-warn {
+	background-color: rgba(245, 158, 11, 0.13);
+	color: #f59e0b;
+}
+
+.analysis-smile {
+	color: var(--global-primary-color, #16baaa);
+}
+
+.analysis-smile path[data-role="stroke"] {
+	fill: var(--global-primary-color, #16baaa);
+}
+
+.analysis-smile path[data-role="bg"] {
+	fill: color-mix(in srgb, var(--global-primary-color, #16baaa) 12%, var(--hui-bg-card, #ffffff));
+}
+
+/* 图表右侧时间线 */
+.analysis-timeline-wrap {
+	padding: 18px 8px 8px 22px;
+	border-left: 1px solid var(--hui-divider);
+	height: 100%;
+	box-sizing: border-box;
+}
+
+@media (max-width: 991px) {
+	.analysis-timeline-wrap {
+		border-left: none;
+		border-top: 1px solid var(--hui-divider);
+		padding: 20px 12px 8px 16px;
+		margin-top: 12px;
+	}
+}
+
+.analysis-timeline-wrap .layui-timeline-item {
+	padding-bottom: 16px;
+}
+
+.analysis-timeline-wrap .layui-timeline-item:last-child {
+	padding-bottom: 0;
+}
+
+.analysis-timeline-wrap .layui-timeline-title {
+	font-size: 13px;
+	line-height: 1.65;
+	margin-bottom: 0;
+	color: var(--hui-text-primary);
+}
+
+.analysis-timeline-wrap .layui-timeline-axis {
+	width: 20px;
+	height: 20px;
+	line-height: 20px;
+	font-size: 16px;
+	text-align: center;
+	color: var(--global-primary-color, #16baaa);
+	background-color: var(--hui-bg-card, #ffffff);
+}
+
+.layui-timeline-axis.layui-icon-ok-circle {
+	color: var(--global-primary-color, #16baaa);
+}
+
+/* 动态列表 */
 .dynamic-status {
-	padding: 0 10px 10px;
+	padding: 0 4px;
+	margin: 0;
 }
 
 .dynamic-status dd {
-	padding: 15px 0;
-	border-bottom: 1px solid #EEE;
-	display: -webkit-flex;
+	padding: 13px 10px;
+	border-bottom: 1px solid var(--hui-divider);
+	border-radius: 10px;
 	display: flex;
+	align-items: center;
+	transition: background-color 0.18s ease;
+}
+
+.dynamic-status dd:last-child {
+	border-bottom: none;
+}
+
+.dynamic-status dd:hover {
+	background-color: var(--hui-bg-elevated);
 }
 
 .dynamic-status dd div.dynamic-status-img {
-	width: 32px;
-	height: 32px;
+	width: 36px;
+	height: 36px;
 	border-radius: 50%;
-	margin-right: 15px;
+	margin-right: 14px;
+	flex-shrink: 0;
+	overflow: hidden;
+	box-shadow: 0 0 0 2px var(--hui-border);
 }
 
 .dynamic-status dd div.dynamic-status-img a {
 	width: 100%;
 	height: 100%;
-	display: inline-block;
-	text-align: center;
-	line-height: 32px;
+	display: block;
+}
+
+.dynamic-status dd div.dynamic-status-img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.dynamic-status dd p {
+	margin: 0 0 4px;
+	font-size: 13.5px;
+	color: var(--hui-text-primary);
+	line-height: 1.5;
 }
 
 .dynamic-status dd div span {
-	color: #BBB;
+	font-size: 12px;
+	color: var(--hui-text-muted);
 }
 
 .dynamic-status dd div a {
-	color: #01AAED;
+	color: var(--global-primary-color, #16baaa);
+	font-weight: 500;
+}
+
+/* 欢迎卡片与寄语 */
+.analysis-welcome-body {
+	flex-direction: column;
+	height: 168px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.analysis-welcome-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--hui-text-primary);
+}
+
+.analysis-quote-body {
+	line-height: 1.85;
+	font-size: 13.5px;
+	color: var(--hui-text-secondary);
 }

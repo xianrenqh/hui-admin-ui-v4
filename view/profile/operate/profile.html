@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>更换头像</title>
+    <link rel="icon" href="../../../favicon.ico?v=4.0.29" type="image/x-icon" />
+    <link rel="stylesheet" href="../../../component/hui/css/hui.css?v=4.0.29" />
+    <link rel="stylesheet" href="../../../admin/css/variables.css?v=4.0.29" />
+    <script>
+        try {
+            if (localStorage.getItem('dark') === 'true') {
+                document.documentElement.classList.add('pear-admin-dark');
+            }
+            var themeColor = localStorage.getItem('theme-color-color');
+            if (themeColor) {
+                document.documentElement.style.setProperty('--global-primary-color', themeColor);
+            }
+        } catch (e) { /* ignore */ }
+    </script>
+    <style>
+        html,
+        body {
+            height: 100%;
+            font-family: var(--hui-font-sans);
+        }
+
+        body {
+            padding: 24px;
+            background-color: var(--hui-bg-card, #ffffff);
+            color: var(--hui-text-primary, #1e293b);
+            box-sizing: border-box;
+        }
+
+        .avatar-uploader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            border: 1.5px dashed var(--hui-border, #e2e8f0);
+            border-radius: 14px;
+            background-color: var(--hui-bg-elevated, #f8fafc);
+            padding: 28px;
+            box-sizing: border-box;
+        }
+
+        .avatar-preview {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: var(--hui-bg-card, #ffffff);
+            border: 4px solid var(--hui-bg-card, #ffffff);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-tips {
+            margin: 18px 0 22px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 8%, var(--hui-bg-card, #ffffff));
+            border: 1px solid color-mix(in srgb, var(--global-primary-color, #16baaa) 20%, transparent);
+            color: var(--hui-text-secondary, #64748b);
+            font-size: 12.5px;
+        }
+
+        .avatar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-actions .layui-btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 0 20px;
+        }
+
+        .avatar-actions .layui-btn:not(.layui-btn-primary) {
+            background-color: var(--global-primary-color, #16baaa);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 28%, transparent);
+        }
+
+        .avatar-actions .layui-btn-primary {
+            background-color: var(--hui-bg-card, #ffffff);
+            border-color: var(--hui-border, #dce3ee);
+            color: var(--hui-text-primary, #334155);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="avatar-uploader">
+        <div class="avatar-preview">
+            <img id="avatarPreview" src="../../../admin/images/avatar.jpg?v=2" alt="头像预览">
+        </div>
+        <div class="avatar-tips">支持 JPG / PNG 格式，建议 1:1 比例，文件不超过 2MB</div>
+        <div class="avatar-actions">
+            <input type="file" id="avatarFile" accept="image/*" class="layui-hide">
+            <button type="button" class="layui-btn layui-btn-primary" id="chooseBtn">
+                <i class="layui-icon layui-icon-upload-drag" style="margin-right: 4px;"></i>选择图片
+            </button>
+            <button type="button" class="layui-btn" id="saveBtn">确定保存</button>
+            <button type="button" class="layui-btn layui-btn-primary" id="cancelBtn">取消</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var fileInput = document.getElementById('avatarFile');
+            var preview = document.getElementById('avatarPreview');
+            var newAvatar = null;
+
+            function getLayerIndex() {
+                try {
+                    return parent.layer && parent.layer.getFrameIndex(window.name);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function getCallbackName() {
+                var match = /[?&]cb=([^&]+)/.exec(location.search);
+                var name = match ? decodeURIComponent(match[1]) : 'callback';
+                return /^[A-Za-z_$][\w$-]*$/.test(name) ? name : 'callback';
+            }
+
+            function closeLayer() {
+                var index = getLayerIndex();
+                if (index != null && parent.layer) parent.layer.close(index);
+            }
+
+            function toast(msg) {
+                try {
+                    parent.layui.layer.msg(msg);
+                } catch (e) {
+                    alert(msg);
+                }
+            }
+
+            function submitForm() {
+                if (!newAvatar) {
+                    toast('请先选择图片');
+                    return;
+                }
+                try {
+                    var cbName = getCallbackName();
+                    if (typeof parent[cbName] === 'function') {
+                        parent[cbName]({ index: getLayerIndex(), newAvatar: newAvatar });
+                    } else {
+                        closeLayer();
+                    }
+                } catch (e) {
+                    closeLayer();
+                }
+            }
+            window.submitForm = submitForm;
+
+            document.getElementById('chooseBtn').addEventListener('click', function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function () {
+                var file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                if (!/^image\//.test(file.type)) {
+                    toast('请选择图片文件');
+                    return;
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    toast('图片不能超过 2MB');
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function (event) {
+                    newAvatar = event.target.result;
+                    preview.src = newAvatar;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('saveBtn').addEventListener('click', submitForm);
+            document.getElementById('cancelBtn').addEventListener('click', closeLayer);
+        })();
+    </script>
+</body>
+
+</html>

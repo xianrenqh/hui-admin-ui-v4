@@ -1,77 +1,243 @@
+/* ============================================================
+ * 个人中心样式（profile.css）
+ * 现代清透 SaaS 风格：渐变头图 + 悬浮头像 + 精致文章列表
+ * ============================================================ */
+
 .text-center {
-    text-align: center;
+	text-align: center;
+}
+
+/* 个人信息卡片 */
+.profile-user-card {
+	overflow: hidden;
+}
+
+.profile-cover {
+	height: 84px;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--global-primary-color, #16baaa) 24%, var(--hui-bg-card, #ffffff)) 0%,
+		color-mix(in srgb, var(--global-primary-color, #16baaa) 8%, var(--hui-bg-elevated, #f8fafc)) 100%
+	);
+	border-bottom: 1px solid var(--hui-divider);
+}
+
+.profile-user-body {
+	padding: 0 22px 22px !important;
+	margin-top: -52px;
 }
 
 .user-info {
-    width: 110px;
-    height: 110px;
-    line-height: 110px;
-    position: relative;
-    display: inline-block;
-    border-radius: 50%;
-    overflow: hidden;
-    cursor: pointer;
-    margin: 0 auto;
+	width: 100px;
+	height: 100px;
+	position: relative;
+	display: inline-block;
+	border-radius: 50%;
+	overflow: hidden;
+	cursor: pointer;
+	margin: 0 auto;
+	border: 4px solid var(--hui-bg-card, #ffffff);
+	box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+	transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.user-info:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 24px color-mix(in srgb, var(--global-primary-color, #16baaa) 25%, rgba(15, 23, 42, 0.12));
+}
+
+.user-info img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.user-info::after {
+	content: "更换头像";
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(15, 23, 42, 0.52);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 500;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+	pointer-events: none;
+}
+
+.user-info:hover::after {
+	opacity: 1;
 }
 
 .user-name {
-    padding-top: 20px;
-    font-size: 20px !important;
+	margin: 14px 0 4px;
+	font-size: 19px !important;
+	font-weight: 700;
+	color: var(--hui-text-primary);
 }
 
 .user-home {
-    padding-top: 8px;
-    margin-top: 10px;
-    font-size: 13.5px;
+	margin: 0;
+	font-size: 13px;
+	color: var(--hui-text-secondary);
+}
+
+.profile-tags {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 12px;
+	flex-wrap: wrap;
 }
 
 .user-desc {
-    height: 45px;
-    border-top: 1px whitesmoke solid;
-    text-align: center;
-    line-height: 45px;
-    font-size: 13.5px;
+	padding: 13px 18px;
+	border-top: 1px solid var(--hui-divider);
+	background-color: var(--hui-bg-elevated);
+	text-align: center;
+	font-size: 13px;
+	color: var(--hui-text-secondary);
 }
 
-.blog-title {
-    padding-left: 13.5px;
-}
-
-.blog-content {
-    padding-left: 13px;
-    font-size: 13px;
-    color: dimgray;
-}
-
-.layui-tab-title {
-    border-bottom: none;
-}
-
+/* 留言板 */
 .message-board {
-    padding: 0 10px 10px;
+	padding: 0 2px;
+	margin: 0;
 }
 
 .message-board li {
-    position: relative;
-    padding: 10px 0;
-    border-bottom: 1px solid #EEE;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 12px 10px;
+	border-bottom: 1px solid var(--hui-divider);
+	border-radius: 10px;
+	transition: background-color 0.18s ease;
+}
+
+.message-board li:last-child {
+	border-bottom: none;
+}
+
+.message-board li:hover {
+	background-color: var(--hui-bg-elevated);
 }
 
 .message-board li p {
-    padding-bottom: 10px;
-    padding-top: 3px;
+	width: 100%;
+	margin: 0 0 2px;
+	padding: 0;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: var(--hui-text-primary);
 }
 
-.message-board li>span {
-    color: #999;
-    height: 24px;
-    line-height: 24px;
+.message-board li > span {
+	font-size: 11.5px;
+	color: var(--hui-text-muted);
+	line-height: 22px;
+	white-space: nowrap;
 }
 
 .message-board .message-board-reply {
-    position: absolute;
-    right: 20px;
-    bottom: 12px;
-    height: 24px;
-    line-height: 24px;
+	position: static;
+	height: 22px;
+	line-height: 20px;
+	padding: 0 8px;
+	border-radius: 6px;
+	flex-shrink: 0;
+}
+
+/* 我的文章列表 */
+.profile-article-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.profile-article-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 14px 14px;
+	border-radius: 12px;
+	border: 1px solid transparent;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-article-item:hover {
+	background-color: var(--hui-bg-elevated);
+	border-color: var(--hui-border);
+}
+
+.profile-article-thumb {
+	width: 96px;
+	height: 68px;
+	border-radius: 10px;
+	overflow: hidden;
+	flex-shrink: 0;
+	background-color: var(--hui-bg-elevated);
+	border: 1px solid var(--hui-border);
+}
+
+.profile-article-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.28s ease;
+}
+
+.profile-article-item:hover .profile-article-thumb img {
+	transform: scale(1.04);
+}
+
+.profile-article-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.profile-article-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 6px;
+}
+
+.blog-title {
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--hui-text-primary);
+	line-height: 1.4;
+}
+
+.profile-article-tag {
+	flex-shrink: 0;
+	height: 22px;
+	line-height: 20px;
+	padding: 0 9px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--global-primary-color, #16baaa);
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--global-primary-color, #16baaa) 22%, transparent);
+}
+
+.blog-content {
+	font-size: 13px;
+	line-height: 1.65;
+	color: var(--hui-text-secondary);
+}
+
+.layui-tab-title {
+	border-bottom: none;
 }

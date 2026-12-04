@@ -12,7 +12,7 @@
                     <p class="layui-pd">popup 基于 layer 的语义化封装，全局停留时长可通过 <code>layui.popup.config.duration</code> 配置。</p>
                     <button class="layui-btn js-success">成功消息</button>
                     <button class="layui-btn layui-btn-danger js-failure">失败消息</button>
-                    <button class="layui-btn layui-btn-warming js-warning">警告消息</button>
+                    <button class="layui-btn layui-btn-warm js-warning">警告消息</button>
                     <button class="layui-btn layui-btn-primary js-info">无图标提示</button>
                 </div>
             </div>
@@ -23,7 +23,7 @@
                 <div class="layui-card-body">
                     <button class="layui-btn js-success-callback">成功消息（带回调）</button>
                     <button class="layui-btn layui-btn-danger js-failure-callback">失败消息（带回调）</button>
-                    <button class="layui-btn layui-btn-warming js-warning-callback">警告消息（带回调）</button>
+                    <button class="layui-btn layui-btn-warm js-warning-callback">警告消息（带回调）</button>
                 </div>
             </div>
         </div>
@@ -47,8 +47,11 @@
 </div>
 
 <script>
-layui.use(['popup', 'jquery'], function () {
+var huiPopupPageId = layui.page ? layui.page.current() : null;
+layui.use(['popup', 'jquery', 'layer', 'page'], function () {
     var popup = layui.popup;
+    var layer = layui.layer;
+    var page = layui.page;
     var $ = layui.$;
 
     $('.js-success').on('click', function () {
@@ -92,7 +95,7 @@ layui.use(['popup', 'jquery'], function () {
             title: '内嵌页弹窗',
             type: 2,
             area: ['60%', '60%'],
-            content: 'lifecycle.html'
+            content: page.resolve('panel-demo.html', huiPopupPageId)
         });
     });
 });

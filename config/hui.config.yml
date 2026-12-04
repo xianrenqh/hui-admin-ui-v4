@@ -32,14 +32,15 @@ tab:
   preload: true
   ## 可打开的数量, false 不限制极值
   max: "30"
-  ## 4.0.4 可选：注入时自动隔离 DOM id/lay-filter（hui 已内置类似能力）。
-  ## 开启后业务页须用 layui.page.$('#xxx') 取节点；存量页面建议 false。
+  ## 可选：注入时自动隔离 DOM id / for / lay-filter。
+  ## 开启后业务页须用 layui.page.$('#xxx') 取节点；随包的存量演示页未全部适配，建议 false。
   scopeId: false
   ## 首页
   index: 
     id: "10" ## 标识 ID , 建议与菜单项中的 ID 一致
     href: "view/analysis/index.html" ## 页面地址
     title: "首页" ## 标题
+    titleEn: "Home" ## 英文标题（开启国际化后切换语言时使用）
 ## 主题配置
 theme: 
   ## 默认主题色，对应 colors 配置中的 ID 标识
@@ -82,6 +83,8 @@ other:
   autoHead: false
   ## 页脚
   footer: false
+  ## 默认语言：zh-CN / en-US（用户在顶栏切换后以 localStorage 为准）
+  language: "zh-CN"
 ## 头部配置
 header:
   ## 站内消息，通过 false 设置关闭

@@ -1,9 +1,51 @@
 :root {
+	/* 主题色（可由 themeRender 写入 --global-primary-color） */
+	--global-primary-color: #16baaa;
+	--global-border-radius: 8px;
+	--hui-radius-card: 14px;
+	--hui-radius-modal: 16px;
+	--hui-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
 
-    /* 主题颜色 */
-    --global-primary-color: #16baaa;
+	/* 语义色：浅色默认（清透冷灰画布 + 柔和白卡） */
+	--hui-bg-page: #f3f6fb;
+	--hui-bg-card: #ffffff;
+	--hui-bg-elevated: #f8fafc;
+	--hui-border: #e8edf5;
+	--hui-border-subtle: #edf1f7;
+	--hui-divider: #f1f5f9;
+	--hui-text-primary: #1e293b;
+	--hui-text-secondary: #64748b;
+	--hui-text-muted: #94a3b8;
+	--hui-text-hint: #cbd5e1;
+	--hui-link: #2563eb;
+	--hui-shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+	--hui-shadow-card-hover: 0 8px 24px rgba(15, 23, 42, 0.07);
+	--hui-shadow-popover: 0 14px 36px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05);
+	--hui-chart-axis: #94a3b8;
+	--hui-chart-split: rgba(148, 163, 184, 0.18);
+	--hui-chart-bar-bg: rgba(148, 163, 184, 0.14);
+	--hui-login-input-bg: #ffffff;
+}
 
-    /** 圆角度数 */
-    --global-border-radius: 4px;
-    
+/* 壳层夜间模式（与 switchTheme 加到 body.pear-admin 一致） */
+.pear-admin.pear-admin-dark,
+html.pear-admin-dark {
+	--hui-bg-page: #0c0d0f;
+	--hui-bg-card: #181a1e;
+	--hui-bg-elevated: #121417;
+	--hui-border: #2a2d34;
+	--hui-border-subtle: #262930;
+	--hui-divider: rgba(255, 255, 255, 0.07);
+	--hui-text-primary: #e5eaf3;
+	--hui-text-secondary: #9ca3af;
+	--hui-text-muted: #7b8290;
+	--hui-text-hint: #555b66;
+	--hui-link: #4db8ff;
+	--hui-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+	--hui-shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.42);
+	--hui-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
+	--hui-chart-axis: #9ca3af;
+	--hui-chart-split: rgba(255, 255, 255, 0.07);
+	--hui-chart-bar-bg: rgba(255, 255, 255, 0.05);
+	--hui-login-input-bg: rgba(255, 255, 255, 0.05);
 }

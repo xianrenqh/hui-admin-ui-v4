@@ -241,3 +241,20 @@ body.pear-admin-dark .iziToast > .iziToast-close:hover,
 .pear-admin-dark .iziToast > .iziToast-close:hover {
     opacity: 0.9 !important;
 }
+
+/* 演示页按钮按消息类型区分，避免全部使用主色 */
+.toast-success.layui-btn {
+    background-color: #36b368;
+}
+
+.toast-failure.layui-btn {
+    background-color: #f56c6c;
+}
+
+.toast-warning.layui-btn {
+    background-color: #e6a23c;
+}
+
+.toast-question.layui-btn {
+    background-color: #3963bc;
+}

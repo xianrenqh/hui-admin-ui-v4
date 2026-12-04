@@ -79,7 +79,7 @@ layui.define(['jquery'], function (exports) {
 			},
 			login: {
 				title: '登录 - Hui Admin',
-				tagline: '开 箱 即 用 的 中 后 台 前 端 模 板',
+				tagline: '开箱即用的中后台前端模板',
 				otherMethods: '其他方式',
 				captchaWrong: '验证码不正确',
 				success: '登录成功',
@@ -95,7 +95,7 @@ layui.define(['jquery'], function (exports) {
 				submit: '登 录',
 				registerEntry: '注册账号',
 				registerTitle: '注册 - Hui Admin',
-				registerTagline: '创 建 账 户 ， 开 始 使 用 Hui Admin',
+				registerTagline: '创建账户，开始使用 Hui Admin',
 				haveAccount: '已有账号？',
 				registerSubmit: '注 册',
 				backToLogin: '返回登录',

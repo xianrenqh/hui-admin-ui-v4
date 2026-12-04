@@ -7,8 +7,8 @@ layui.define(['jquery', 'element'], function (exports) {
 		this.parse = function (yamlStr) {
 			return YAML.parse(yamlStr);
 		}
-		this.load = function (path) {
-			return YAML.load(path);
+		this.load = function (path, callback) {
+			return YAML.load(path, callback);
 		}
 	}
 	exports(MOD_NAME, yaml);

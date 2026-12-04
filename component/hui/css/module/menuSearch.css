@@ -1,12 +1,7 @@
-/* 搜索面板 */
-.menu-search-content .layui-input {
-	padding-left: 30px;
-}
-
-.menu-search-content .layui-input:focus {
-	border: 1px solid var(--global-primary-color)!important;
-	box-shadow: none;
-}
+/* ============================================================
+ * 菜单搜索面板（menuSearch.css）
+ * 现代 Command Palette / Spotlight 风格
+ * ============================================================ */
 
 .menu-search-content {
 	display: flex;
@@ -16,20 +11,44 @@
 
 .menu-search-input-wrapper {
 	width: 100%;
-	padding: 15px 15px;
+	padding: 18px 20px 12px;
+	box-sizing: border-box;
+}
+
+.menu-search-content .layui-input {
+	height: 44px;
+	line-height: 44px;
+	padding-left: 38px;
+	border-radius: 10px;
+	font-size: 14px;
+	border: 1px solid var(--hui-border, #dce3ee);
+	background-color: var(--hui-bg-elevated, #f8fafc);
+	color: var(--hui-text-primary, #1e293b);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.menu-search-content .layui-input:focus {
+	background-color: var(--hui-bg-card, #ffffff);
+	border-color: var(--global-primary-color, #16baaa) !important;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-primary-color, #16baaa) 15%, transparent) !important;
 }
 
 .menu-search-no-data {
 	display: flex;
 	justify-content: center;
-	width: 100%;
-	height: 122px;
 	align-items: center;
+	width: 100%;
+	height: 120px;
+	font-size: 13.5px;
+	color: var(--hui-text-muted, #94a3b8);
 }
 
 .menu-search-list {
 	width: 100%;
-	padding: 5px 15px;
+	padding: 4px 20px 10px;
+	box-sizing: border-box;
+	max-height: 50vh;
+	overflow-y: auto;
 }
 
 .menu-search-list li {
@@ -38,53 +57,66 @@
 	justify-content: space-between;
 	align-items: center;
 	flex-wrap: nowrap;
-	height: 50px;
-	margin-bottom: 8px;
-	padding: 0px 10px;
-	color: currentColor;
-	font-size: 14px;
-	border-radius: 4px;
-	box-shadow: 0 1px 3px #d4d9e1;
+	height: 46px;
+	margin-bottom: 6px;
+	padding: 0 14px;
+	color: var(--hui-text-primary, #1e293b);
+	font-size: 13.5px;
+	font-weight: 500;
+	border-radius: 10px;
+	border: 1px solid var(--hui-border, #e8edf5);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 	cursor: pointer;
-	background-color: #fff;
+	background-color: var(--hui-bg-card, #ffffff);
+	transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .menu-search-list li.this,
 .menu-search-list li:hover {
-	background-color: var(--global-primary-color);
-	color: white;
-}
-.menu-search-tips {
-    margin-bottom: 15px;
-    padding: 0 15px;
-    width: 100%
+	background-color: var(--global-primary-color, #16baaa);
+	border-color: var(--global-primary-color, #16baaa);
+	color: #ffffff;
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 28%, transparent);
 }
 
-.menu-search-tips>div {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    font-size: 12px;
+.menu-search-tips {
+	margin-top: 4px;
+	padding: 12px 20px;
+	width: 100%;
+	box-sizing: border-box;
+	border-top: 1px solid var(--hui-divider, #f1f5f9);
+	background-color: var(--hui-bg-elevated, #f8fafc);
+}
+
+.menu-search-tips > div {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	font-size: 12px;
+	color: var(--hui-text-secondary, #64748b);
 }
 
 .menu-search-tips .mr-1 {
-    margin-right: 4px;
+	margin-right: 4px;
 }
 
 .menu-search-tips .mr-5 {
-    margin-right: 20px;
+	margin-right: 18px;
 }
 
 .menu-search-tips .w-5 {
-    width: 14px;
+	width: 14px;
 }
 
 .menu-search-tips kbd {
-	line-height: 1.5;
-    border: 1px solid #e5e7eb;
-    font-size: 10px;
-    text-align: center;
-    padding: 2px 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-    border-radius: 5px;
+	line-height: 1.4;
+	border: 1px solid var(--hui-border, #dce3ee);
+	background-color: var(--hui-bg-card, #ffffff);
+	color: var(--hui-text-primary, #334155);
+	font-size: 11px;
+	text-align: center;
+	padding: 2px 6px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+	border-radius: 6px;
+	box-shadow: 0 1px 0 var(--hui-border, #dce3ee);
 }

@@ -1,9 +1,12 @@
-layui.define(['table', 'jquery', 'element', 'dropdown'], function (exports) {
+layui.define(['table', 'jquery', 'element', 'dropdown', 'tools', 'lang'], function (exports) {
     "use strict";
 
     var MOD_NAME = 'messageCenter',
         $ = layui.jquery,
-        dropdown = layui.dropdown;
+        tools = layui.tools,
+        dropdown = layui.dropdown,
+        lang = layui.lang,
+        escapeHtml = tools.escapeHtml;
 
     var message = function (opt) {
         this.option = opt;
@@ -23,16 +26,17 @@ layui.define(['table', 'jquery', 'element', 'dropdown'], function (exports) {
             data: opt.data
         }
         if (option.url != false) {
-            $.get(option.url).done(function (result) {
+            $.ajax({ url: option.url, type: 'GET', cache: false }).done(function (result) {
                 result = result || {};
                 var data = result.data || result.list || [];
+                if ($.isArray(result)) data = result;
+                if (!$.isArray(data)) data = [];
                 if (result.code == 200 || result.success || $.isArray(result)) {
-                    if ($.isArray(result)) data = result;
                     option.data = data;
 
-                    var unread = data.filter(function (m) { return !m.read; }).length;
+                    var unread = countUnread(data);
                     $(`${opt.elem}`).append(`<li class="layui-nav-item" lay-unselect="">
-                        <a href="#" class="notice layui-icon layui-icon-notice"></a>
+                        <a href="#" class="notice layui-icon layui-icon-notice" data-i18n-title="message.center" data-i18n-aria="message.center" title="${escapeHtml(lang.t('message.center'))}" aria-label="${escapeHtml(lang.t('message.center'))}"></a>
                         ${unread > 0 ? `<span class="pear-msg-badge">${unread > 99 ? '99+' : unread}</span>` : ''}
                         </li>`);
 
@@ -55,18 +59,32 @@ layui.define(['table', 'jquery', 'element', 'dropdown'], function (exports) {
     function renderFallback(opt) {
         if ($(`${opt.elem} .notice`).length) return;
         $(`${opt.elem}`).append(`<li class="layui-nav-item" lay-unselect="">
-            <a href="#" class="notice layui-icon layui-icon-notice" title="消息服务不可用"></a></li>`);
+            <a href="#" class="notice layui-icon layui-icon-notice" data-i18n-title="message.unavailable" data-i18n-aria="message.unavailable" title="${escapeHtml(lang.t('message.unavailable'))}" aria-label="${escapeHtml(lang.t('message.unavailable'))}"></a></li>`);
+    }
+
+    function countUnread(data) {
+        var unread = 0;
+        data.forEach(function (group) {
+            if (group && $.isArray(group.children)) {
+                unread += group.children.filter(function (item) { return !item.read; }).length;
+            } else if (group && !group.read) {
+                unread += 1;
+            }
+        });
+        return unread;
     }
 
     message.prototype.click = function (callback) {
-        $("*[notice-id]").click(function (event) {
-            event.preventDefault();
-            var id = $(this).attr("notice-id");
-            var title = $(this).attr("notice-title");
-            var context = $(this).attr("notice-context");
-            var form = $(this).attr("notice-form");
-            callback(id, title, context, form);
-        })
+        $("body").off("click.huiMessageCenter", "[notice-id]")
+            .on("click.huiMessageCenter", "[notice-id]", function (event) {
+                event.preventDefault();
+                var id = $(this).attr("notice-id");
+                var title = $(this).attr("notice-title");
+                var context = $(this).attr("notice-context");
+                var form = $(this).attr("notice-form");
+                callback(id, title, context, form);
+            })
+        return this;
     }
 
     /**
@@ -76,27 +94,29 @@ layui.define(['table', 'jquery', 'element', 'dropdown'], function (exports) {
     function createHtml(option) {
         var ul = '<ul class="message-tab-ul">';
         $.each(option.data, function (i, group) {
+            group = group || {};
             ul += '<li class="message-tab-group" lay-unselect>' +
-                '<div class="message-tab-title"><span>' + (group.title || '') + '</span></div></li>';
+                '<div class="message-tab-title"><span>' + escapeHtml(group.title) + '</span></div></li>';
 
             var children = group.children || [];
             if (!children.length) {
-                ul += '<li class="message-tab-empty" lay-unselect><div class="message-tab-context"><span>暂无内容</span></div></li>';
+                ul += `<li class="message-tab-empty" lay-unselect><div class="message-tab-context"><span data-i18n="message.empty">${escapeHtml(lang.t('message.empty'))}</span></div></li>`;
             }
             $.each(children, function (j, item) {
-                var avatar = item.avatar ? `<img class="message-tab-avatar" src="${item.avatar}" alt="" onerror="this.style.display='none'">` : '';
-                ul += `<li notice-id="${item.id}" notice-title="${item.title}" notice-context="${item.context}" notice-form="${item.form}">
+                item = item || {};
+                var avatar = item.avatar ? `<img class="message-tab-avatar" src="${escapeHtml(item.avatar)}" alt="" onerror="this.style.display='none'">` : '';
+                ul += `<li notice-id="${escapeHtml(item.id)}" notice-title="${escapeHtml(item.title)}" notice-context="${escapeHtml(item.context)}" notice-form="${escapeHtml(item.form)}">
                     ${avatar}
                     <div class="message-tab-body">
                         <div class="message-tab-title">
-                            <span>${item.title}</span>
+                            <span>${escapeHtml(item.title)}</span>
                         </div>
                         <div class="message-tab-context">
-                            <span>${item.context}</span>
+                            <span>${escapeHtml(item.context)}</span>
                         </div>
                         <div class="message-tab-form">
-                            <span>${item.form}</span>
-                            <span>${item.time}</span>
+                            <span>${escapeHtml(item.form)}</span>
+                            <span>${escapeHtml(item.time)}</span>
                         </div>
                     </div>
                 </li>`;

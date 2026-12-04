@@ -89,6 +89,12 @@
     background-color: #0a0a0a !important;
 }
 
+/* 暗色主题下页面标题栏 */
+.pear-admin-dark .pear-page .pear-page-title {
+    background-color: #1d1e1f;
+    border-color: #414243;
+}
+
 .pear-admin-dark .layui-body .layui-tab .layui-tab-title,
 .pear-admin-dark .layui-body .layui-tab .layui-tab-title li,
 .pear-admin-dark .layui-body .layui-tab .layui-tab-control li {
@@ -367,7 +373,13 @@
 }
 
 .pear-admin-dark .layui-btn.layui-btn-primary {
-    background-color: #f0f8ffb8 !important;
+    background-color: transparent !important;
+    border-color: var(--global-primary-color) !important;
+    color: var(--global-primary-color) !important;
+}
+
+.pear-admin-dark .layui-btn.layui-btn-primary:hover {
+    background-color: color-mix(in srgb, var(--global-primary-color) 12%, transparent) !important;
 }
 
 .pear-admin-dark xm-select {
@@ -380,8 +392,87 @@
     background-color: var(--lay-color-bg-5);
 }
 
+/* 选择器链带上 .xm-body 以提升优先级，覆盖 xm-select 内置样式的 !important 声明 */
+.pear-admin-dark xm-select > .xm-body .xm-search,
+.pear-admin-dark xm-select > .xm-body .xm-cascader-box,
+.pear-admin-dark xm-select > .xm-body .xm-paging > span {
+    background-color: var(--lay-color-bg-5) !important;
+    color: #d2d2d2;
+}
+
+.pear-admin-dark xm-select .xm-option {
+    background-color: transparent !important;
+}
+
+.pear-admin-dark xm-select .xm-option:hover,
+.pear-admin-dark xm-select .xm-option.selected:hover {
+    background-color: var(--lay-color-fill-2) !important;
+}
+
+.pear-admin-dark xm-select .xm-option-content,
+.pear-admin-dark xm-select .xm-group-item,
+.pear-admin-dark xm-select .xm-toolbar .toolbar-tag,
+.pear-admin-dark xm-select .xm-right-arrow,
+.pear-admin-dark xm-select .xm-search > i {
+    color: #d2d2d2;
+}
+
+.pear-admin-dark xm-select .disabled:hover {
+    background-color: transparent !important;
+}
+
+.pear-admin-dark xm-select .disabled .xm-option-content {
+    color: #787878;
+}
+
+.pear-admin-dark xm-select .xm-input {
+    background-color: var(--lay-color-bg-5);
+    border-color: var(--lay-color-border-2);
+    color: #d2d2d2;
+}
+
+/** 暗黑模式下第三方控件：Cropper.js */
+.pear-admin-dark .cropper-demo .cropper-demo-box {
+    background-color: #1e1e1e;
+}
+
+.pear-admin-dark .cropper-demo .cropper-demo-preview,
+.pear-admin-dark .cropper-demo .cropper-demo-result img {
+    border-color: var(--lay-color-border-2);
+}
+
+.pear-admin-dark .cropper-demo .cropper-demo-label {
+    color: #a3a3a4;
+}
+
+.pear-admin-dark .cropper-demo .cropper-view-box {
+    outline-color: var(--global-primary-color);
+}
+
+/** 暗黑模式下第三方控件：Viewer.js */
+.pear-admin-dark .viewer-demo .viewer-demo-inline {
+    border-color: var(--lay-color-border-2);
+}
+
+/** 第三方控件演示页的输出条 */
+.pear-admin-dark .xmselect-demo .xmselect-demo-out,
+.pear-admin-dark .cropper-demo .cropper-demo-out,
+.pear-admin-dark .viewer-demo .viewer-demo-out {
+    background-color: var(--lay-color-fill-2);
+    color: var(--global-primary-color);
+}
+
 .pear-admin-dark .layui-input {
     border-color: var(--lay-color-border-1) !important;
+}
+
+/* 暗色主题下只读/禁用输入框 */
+.pear-admin-dark .layui-input[readonly],
+.pear-admin-dark .layui-input[disabled],
+.pear-admin-dark .layui-input.layui-input-disabled {
+    background-color: #2a2b2c !important;
+    color: #8b949e;
+    border-color: #414243 !important;
 }
 
 .pear-admin-dark .layui-iconpicker-search {

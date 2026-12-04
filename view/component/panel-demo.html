@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>内嵌页示例</title>
+    <link rel="icon" href="../../favicon.ico?v=4.0.29" type="image/x-icon" />
+    <link rel="stylesheet" href="../../component/hui/css/hui.css?v=4.0.29" />
+    <link rel="stylesheet" href="../../admin/css/variables.css?v=4.0.29" />
+    <script>
+        try {
+            if (localStorage.getItem('dark') === 'true') {
+                document.documentElement.classList.add('pear-admin-dark');
+            }
+            var themeColor = localStorage.getItem('theme-color-color');
+            if (themeColor) {
+                document.documentElement.style.setProperty('--global-primary-color', themeColor);
+            }
+        } catch (e) { /* ignore */ }
+    </script>
+    <style>
+        html,
+        body {
+            height: 100%;
+            font-family: var(--hui-font-sans);
+        }
+
+        body {
+            padding: 20px;
+            background-color: var(--hui-bg-page, #f3f6fb);
+            color: var(--hui-text-primary, #1e293b);
+            box-sizing: border-box;
+        }
+
+        .layui-card {
+            border-radius: var(--hui-radius-card, 14px);
+            background-color: var(--hui-bg-card, #ffffff);
+            border: 1px solid var(--hui-border, #e8edf5);
+            box-shadow: var(--hui-shadow-card);
+        }
+
+        .layui-card-header {
+            height: 48px;
+            line-height: 48px;
+            padding: 0 20px;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--hui-text-primary);
+            border-bottom: 1px solid var(--hui-divider);
+        }
+
+        .layui-card-body {
+            padding: 20px;
+        }
+
+        .panel-demo-tip {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background-color: var(--hui-bg-elevated, #f8fafc);
+            border: 1px solid var(--hui-border, #e8edf5);
+            color: var(--hui-text-secondary, #64748b);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layui-form-label {
+            color: var(--hui-text-primary);
+            font-weight: 500;
+        }
+
+        .layui-input {
+            border-radius: 8px;
+            border-color: var(--hui-border, #dce3ee);
+            background-color: var(--hui-bg-card, #ffffff);
+            color: var(--hui-text-primary);
+        }
+
+        .layui-input:focus {
+            border-color: var(--global-primary-color) !important;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-primary-color, #16baaa) 15%, transparent);
+        }
+
+        .layui-btn {
+            border-radius: 8px;
+            background-color: var(--global-primary-color, #16baaa);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layui-card">
+        <div class="layui-card-header">iframe 内嵌表单页</div>
+        <div class="layui-card-body">
+            <p class="panel-demo-tip">该页面可作为 layer 的 type: 2 内容或右侧抽屉独立打开，自动同步壳层主题色与明暗模式。</p>
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label" for="demoInput">示例输入</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="demoInput" name="demoInput" class="layui-input" placeholder="请输入内容">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="button" class="layui-btn" id="closeBtn">提交并关闭</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../component/layui/layui.js"></script>
+    <script src="../../component/hui/hui.js?v=4.0.29"></script>
+    <script>
+        layui.use(['form', 'jquery', 'popup'], function () {
+            var $ = layui.jquery;
+            var popup = layui.popup;
+            layui.form.render();
+
+            $('#closeBtn').on('click', function () {
+                popup.info('表单值：' + ($('#demoInput').val() || '（空）'), function () {
+                    try {
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } catch (e) { /* 独立打开时无父级 layer */ }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

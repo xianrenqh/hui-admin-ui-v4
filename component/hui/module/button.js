@@ -33,9 +33,9 @@ layui.define(['jquery'], function (exports) {
 
 		var $button = $(options.elem);
 
-		if (options.time != "" || options.time != false) {
+		if (options.time !== false && options.time !== "" && options.time != null) {
 			setTimeout(function () {
-				$button.attr("disabled", false);
+				$button.prop("disabled", false);
 				$button.html(text);
 				options.done();
 			}, options.time);
@@ -50,7 +50,7 @@ layui.define(['jquery'], function (exports) {
 	 * Button stop loaded
 	 * */
 	button.prototype.stop = function (success) {
-		$(this.option.elem).attr("disabled", false);
+		$(this.option.elem).prop("disabled", false);
 		$(this.option.elem).html(this.option.text);
 		success && success();
 	}

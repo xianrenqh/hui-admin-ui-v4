@@ -11,25 +11,29 @@ layui.define(['jquery', 'element'], function(exports) {
 
 			options = options || {};
 
-			var $this = document.getElementById(targetEle),
-				time = options.time,     
-				finalNum = options.num, 
-				regulator = options.regulator, 
+			var $this = document.getElementById(targetEle);
+			if (!$this) return;
+
+			var time = Number(options.time) > 0 ? Number(options.time) : 2000,
+				finalNum = Number(options.num) || 0,
+				regulator = Number(options.regulator) > 0 ? Number(options.regulator) : 30,
+				bit = options.bit != null ? Number(options.bit) : 0,
 				step = finalNum / (time / regulator),
-				count = 0.00, 
+				count = 0.00,
 				initial = 0;
-				
+
 			var timer = setInterval(function() {
 				count = count + step;
 				if (count >= finalNum) {
 					clearInterval(timer);
 					count = finalNum;
 				}
-				var t = count.toFixed(options.bit?options.bit:0);;
+				var t = count.toFixed(bit);
 				if (t == initial) return;
 				initial = t;
 				$this.innerHTML = initial;
-			}, 30);
+			}, regulator);
+			return timer;
 		}
 
 	}

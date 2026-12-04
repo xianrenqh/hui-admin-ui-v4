@@ -7,7 +7,7 @@
                     <p class="layui-pd">watermark 用于页面水印叠加，带 <code>MutationObserver</code> 防篡改（删除/修改 DOM 会自动恢复）与窗口 resize 重排。</p>
                     <button class="layui-btn js-wm1">单行水印</button>
                     <button class="layui-btn layui-btn-danger js-wm2">多行水印</button>
-                    <button class="layui-btn layui-btn-warming js-wm3">叠加目标</button>
+                    <button class="layui-btn layui-btn-warm js-wm3">叠加目标</button>
                 </div>
             </div>
         </div>
@@ -53,8 +53,10 @@
 </div>
 
 <script>
-layui.use(['watermark', 'jquery'], function () {
+var huiWatermarkPageId = layui.page ? layui.page.current() : null;
+layui.use(['watermark', 'jquery', 'page'], function () {
     var watermark = layui.watermark;
+    var page = layui.page;
     var $ = layui.$;
 
     var mark_node = null;
@@ -87,5 +89,8 @@ layui.use(['watermark', 'jquery'], function () {
     $(".js-destroy").on('click', function () {
         removeWatermark();
     });
+
+    // 关闭标签时销毁水印，避免水印节点残留在壳文档上
+    page.register({ destroy: removeWatermark }, huiWatermarkPageId);
 });
 </script>

@@ -7,12 +7,13 @@ window.rootPath = (function (src) {
 
 layui.config({
 	base: rootPath + "module/",
-	version: "4.0.3"
+	version: "4.0.26"
 }).extend({
 	admin: "admin",
 	page: "page",
 	tabPage: "tabPage",
 	menu: "menu",
+	lang: "lang",
 	fullscreen: "fullscreen",
 	messageCenter: "messageCenter",
 	menuSearch: "menuSearch",
@@ -26,5 +27,8 @@ layui.config({
 	nprogress: "extends/nprogress",
 	echarts: "extends/echarts",
 	echartsTheme: "extends/echartsTheme",
-	yaml: "extends/yaml"
+	yaml: "extends/yaml",
+	xmSelect: "extends/xmSelect",
+	cropper: "extends/cropper",
+	viewer: "extends/viewer"
 }).use([], function () { });

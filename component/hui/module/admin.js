@@ -1,4 +1,4 @@
-layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 'menu', 'page', 'fullscreen', 'messageCenter', 'menuSearch'],
+layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'lang', 'tabPage', 'menu', 'page', 'fullscreen', 'messageCenter', 'menuSearch'],
 	function (exports) {
 		"use strict";
 
@@ -8,6 +8,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			page = layui.page,
 			menu = layui.menu,
 			layer = layui.layer,
+			lang = layui.lang,
 			tabPage = layui.tabPage,
 			messageCenter = layui.messageCenter,
 			menuSearch = layui.menuSearch,
@@ -19,6 +20,8 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 		var logout = function () { };
 
 		var body = $('body');
+		var settingLayerIndex = null;
+		var settingEventsBound = false;
 
 		/**
 		 * @since 4.0.4（移植自 3.x 弹窗/打开方式方案）
@@ -40,9 +43,15 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			var url = data.menuUrl || data.url;
 			var title = data.menuTitle || data.title;
 
+			if (/^\s*(?:javascript|vbscript):/i.test(String(url || ''))) {
+				layer.msg(lang.t('common.unsupportedMenu'), { icon: 2, time: 1200 });
+				return true;
+			}
+
 			switch (openType) {
 				case '_blank':
-					window.open(url, '_blank');
+					// noopener 防止新窗口通过 window.opener 反向操作本页
+					window.open(url, '_blank', 'noopener');
 					return true;
 
 				case 'window':
@@ -54,7 +63,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 					var winLeft = Math.floor((window.screenX || window.screenLeft || 0) + (window.outerWidth - ww) / 2);
 					var winTop = Math.floor((window.screenY || window.screenTop || 0) + (window.outerHeight - wh) / 2);
 					window.open(url, '_blank',
-						'titlebar=no,toolbar=no,location=no,menubar=no,resizable=yes,status=no,'
+						'titlebar=no,toolbar=no,location=no,menubar=no,resizable=yes,status=no,noopener,'
 						+ 'width=' + ww + ',height=' + wh + ',left=' + winLeft + ',top=' + winTop);
 					return true;
 				}
@@ -105,11 +114,29 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			 */
 			this.configurationProvider = () => {
 				return new Promise((resolve, reject) => {
-					try {
-						resolve(yaml.load(this.configurationPath));
-					} catch (e) {
-						reject(e);
-					}
+					// 异步读取，避免同步 XHR 阻塞首屏；cache:false 确保配置更新后立即生效
+					$.ajax({
+						url: this.configurationPath,
+						type: 'GET',
+						dataType: 'text',
+						cache: false
+					}).done((text) => {
+						try {
+							var config = yaml.parse(text);
+							if (!config) {
+								reject(new Error(lang.t('common.configEmpty', { path: this.configurationPath })));
+								return;
+							}
+							resolve(config);
+						} catch (e) {
+							reject(e);
+						}
+					}).fail((xhr) => {
+						reject(new Error(lang.t('common.configFailed', {
+							path: this.configurationPath,
+							status: (xhr && xhr.status) || ''
+						})));
+					});
 				})
 			}
 
@@ -150,11 +177,26 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			this.render = (options) => {
 				if (options !== undefined) {
 					pearAdmin.apply(options);
-				} else {
-					this.configurationProvider().then((result) => {
-						pearAdmin.apply(result);
-					})
+					return Promise.resolve(pearAdmin);
 				}
+				return this.configurationProvider().then((result) => {
+					pearAdmin.apply(result);
+					return pearAdmin;
+				}).catch((error) => {
+					pearAdmin.renderError(error);
+				})
+			}
+
+			/**
+			 * 配置加载/应用失败时的兜底提示，避免首屏一直停在 loading
+			 */
+			this.renderError = function (error) {
+				console.error('[hui.admin] 初始化失败:', error);
+				$(".loader-wrapper").fadeOut(200);
+				var $content = $("#content");
+				$content.empty().append($('<div class="pear-page-error"></div>')
+					.text(lang.t('common.initFailed', { message: (error && error.message) || error })));
+				$(".pear-cover").hide();
 			}
 
 			/**
@@ -164,12 +206,14 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			 */
 			this.apply = function (configuration) {
 				configurationCache = configuration;
+				pearAdmin.configuration = configuration;
 				pearAdmin.logoRender(configuration);
 				pearAdmin.menuRender(configuration);
 				pearAdmin.menuSearchRender(configuration);
 				pearAdmin.bodyRender(configuration);
 				pearAdmin.messageCenterRender(configuration);
 				pearAdmin.themeRender(configuration);
+				pearAdmin.languageRender(configuration);
 				pearAdmin.keepLoad(configuration);
 				window.PearAdmin = pearAdmin;
 				// 4.0.4 品牌更名：Hui Admin 为主别名，PearAdmin 保留以兼容既有业务页/社区代码
@@ -195,6 +239,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 									pearAdmin.instances.tabPage.changePage({
 										id: node.id,
 										title: node.title,
+										titleEn: node.titleEn,
 										type: node.openType,
 										url: node.url,
 										close: true
@@ -217,7 +262,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			 * 消息中心
 			 */
 			this.messageCenterRender = function (options) {
-				messageCenter.render({
+				pearAdmin.instances.messageCenter = messageCenter.render({
 					elem: '.message',
 					url: options.header.message,
 					height: '250px'
@@ -226,7 +271,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			this.logoRender = function (param) {
 				$(".layui-logo .logo").attr("src", param.logo.image);
-				$(".layui-logo .title").html(param.logo.title);
+				$(".layui-logo .title").text(param.logo.title);
 			}
 
 			/**
@@ -268,7 +313,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			 */
 			this.bodyRender = function (param) {
 
-				body.on("click", ".refresh", function () {
+				body.on("click", ".layui-header .refresh", function () {
 					pearAdmin.refresh();
 				})
 
@@ -289,6 +334,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 							id: param.tab.index.id,
 							url: param.tab.index.href,
 							title: param.tab.index.title,
+							titleEn: param.tab.index.titleEn,
 							close: false
 						}],
 						success: function (id) {
@@ -303,6 +349,8 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 					pearAdmin.instances.tabPage.click(function (id) {
 						if (!param.tab.keepState) {
+							// 不保留状态：回收后台已登记页面，再重载目标页
+							page.destroyAllExcept(id);
 							pearAdmin.instances.tabPage.refresh(false);
 						}
 						pearAdmin.instances.tabPage.positionTab();
@@ -314,6 +362,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 							pearAdmin.instances.tabPage.changePage({
 								id: data.menuId,
 								title: data.menuTitle,
+								titleEn: data.menuTitleEn,
 								type: data.menuOpenType,
 								url: data.menuUrl,
 								close: true
@@ -326,7 +375,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 					pearAdmin.instances.page = page.render({
 						elem: 'content',
-						title: '首页',
+						title: lang.t('common.home'),
 						url: param.tab.index.href,
 						// 4.0.4：可选 DOM id 隔离（默认关闭，兼容存量页面）
 						scopeId: param.tab.scopeId === true || param.tab.scopeId === "true"
@@ -484,14 +533,18 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			this.switchTheme = function (checked) {
 				var $pearAdmin = $(".pear-admin");
+				var isDark = checked === true || checked === "true";
 				$pearAdmin.removeClass("pear-admin-dark");
-				if (checked === true || checked === "true") {
+				document.documentElement.classList.remove("pear-admin-dark");
+				if (isDark) {
 					$pearAdmin.addClass("pear-admin-dark");
+					document.documentElement.classList.add("pear-admin-dark");
 					// 修复：暗色样式表改用相对 rootPath 的路径（原 '/admin/...' 在子路径部署/静态服务下 404）
 					document.getElementById('layui-theme-dark-css').setAttribute('href', window.rootPath + '../../admin/css/layui-theme-dark.css')
-				}else{
+				} else {
 					document.getElementById('layui-theme-dark-css').removeAttribute('href')
 				}
+				$(document).trigger("hui-theme-change", { dark: isDark });
 			}
 
 			this.menuSkin = function (theme) {
@@ -507,6 +560,59 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 				pearAdmin.removeClass("light-theme");
 				pearAdmin.removeClass("auto-theme");
 				pearAdmin.addClass(theme);
+			}
+
+			/**
+			 * @since 4.0.16
+			 *
+			 * 语言切换：顶栏下拉选择语言，切换后同步外壳文案、菜单标题与标签页标题
+			 */
+			this.languageRender = function (options) {
+				body.find('.language [lang-option]').off('click.huiLang').on('click.huiLang', function () {
+					lang.set($(this).attr('lang-option'));
+				});
+
+				$(document).off('hui:langchange.huiAdmin').on('hui:langchange.huiAdmin', function () {
+					lang.apply();
+					markActiveLang();
+					if (pearAdmin.instances.menu) {
+						pearAdmin.instances.menu.refreshTitles();
+					}
+					if (pearAdmin.instances.tabPage) {
+						pearAdmin.instances.tabPage.refreshTitles();
+					}
+					// 用户菜单项同时以 user-menu-title 作为标签标题，跟随可见文本更新
+					body.find('.user .layui-nav-child a[user-menu-id]').each(function () {
+						var title = $(this).text();
+						var id = $(this).attr('user-menu-id');
+						$(this).attr('user-menu-title', title);
+						$(".layui-tab-title li[lay-id='" + id + "'] span.title").text(title);
+					});
+				});
+
+				// 用户未手动切换过语言时，以配置的 other.language 为默认值；
+				// 走一次正常切换流程，保证已渲染的菜单与标签页同步。
+				var stored = null;
+				try {
+					stored = localStorage.getItem('hui-lang');
+				} catch (e) { /* 隐私模式下忽略 */ }
+				var configured = options && options.other && options.other.language;
+				if (!stored && configured && lang.get() !== configured) {
+					lang.set(configured);
+				} else {
+					lang.apply();
+					markActiveLang();
+				}
+			}
+
+			/**
+			 * 在语言下拉里高亮当前语言
+			 */
+			function markActiveLang() {
+				var current = lang.get();
+				body.find('.language [lang-option]').each(function () {
+					$(this).parent().toggleClass('layui-this', $(this).attr('lang-option') === current);
+				});
 			}
 
 			/**
@@ -529,8 +635,11 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 				var refreshBtn = $(".refresh a");
 				refreshBtn.addClass("layui-anim layui-anim-rotate layui-anim-loop layui-icon-loading");
 				refreshBtn.removeClass("layui-icon-refresh-1");
-				if (isMuiltTab(configurationCache) === "true" || isMuiltTab(configurationCache) === true) pearAdmin.instances.tabPage.refresh(true);
-				else pearAdmin.instances.page.refresh(true);
+				if ((isMuiltTab(configurationCache) === "true" || isMuiltTab(configurationCache) === true) && pearAdmin.instances.tabPage) {
+					pearAdmin.instances.tabPage.refresh(true);
+				} else if (pearAdmin.instances.page) {
+					pearAdmin.instances.page.refresh(true);
+				}
 				setTimeout(function () {
 					refreshBtn.removeClass("layui-anim layui-anim-rotate layui-anim-loop layui-icon-loading");
 					refreshBtn.addClass("layui-icon-refresh-1");
@@ -586,20 +695,23 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 		 *
 		 * 否则视为注销失败，不做任何处置。
 		 */
+		function clearTabCache() {
+			if (pearAdmin.instances.tabPage != undefined) {
+				pearAdmin.instances.tabPage.clear();
+			}
+		}
+
 		body.on("click", ".logout", function () {
-			var promise = logout();
-			if (promise != undefined) {
-				promise.then((asyncResult) => {
-					if (asyncResult) {
-						if (pearAdmin.instances.tabPage != undefined) {
-							pearAdmin.instances.tabPage.clear();
-						}
-					}
-				})
-			} else {
-				if (pearAdmin.instances.tabPage != undefined) {
-					pearAdmin.instances.tabPage.clear();
-				}
+			var result = logout();
+			// 兼容旧版 boolean 返回值与新版 Promise 返回值
+			if (result && typeof result.then === "function") {
+				result.then(function (asyncResult) {
+					if (asyncResult) clearTabCache();
+				}).catch(function (error) {
+					console.warn('[hui.admin] 注销回调失败:', error);
+				});
+			} else if (result !== false) {
+				clearTabCache();
 			}
 		})
 
@@ -609,21 +721,48 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 		body.on("click", ".fullScreen", function () {
 			if ($(this).hasClass("layui-icon-screen-restore")) {
-				fullscreen.fullClose().then(function () {
-					$(".fullScreen").eq(0).removeClass("layui-icon-screen-restore");
-				});
+				fullscreen.fullClose();
 			} else {
-				fullscreen.fullScreen().then(function () {
-					$(".fullScreen").eq(0).addClass("layui-icon-screen-restore");
-				});
+				fullscreen.fullScreen();
 			}
+		});
+
+		// 用户可能按 Esc 退出全屏，监听浏览器事件统一同步图标与提示文案
+		function syncFullscreenState() {
+			var full = !!fullscreen.isFullscreen();
+			var key = full ? "header.exitFullscreen" : "header.fullscreen";
+			$(".fullScreen").eq(0)
+				.toggleClass("layui-icon-screen-restore", full)
+				.attr({
+					"data-i18n-title": key,
+					"data-i18n-aria": key,
+					"title": lang.t(key),
+					"aria-label": lang.t(key)
+				});
+		}
+		$(document).off("fullscreenchange.huiFs webkitfullscreenchange.huiFs").on(
+			"fullscreenchange.huiFs webkitfullscreenchange.huiFs",
+			syncFullscreenState
+		);
+
+		body.on("click", '[data-hui-home]', function (event) {
+			event.preventDefault();
+			var index = configurationCache && configurationCache.tab && configurationCache.tab.index;
+			if (!index) return;
+			pearAdmin.changePage({
+				id: index.id,
+				title: index.title,
+				titleEn: index.titleEn,
+				url: index.href,
+				type: "_component"
+			});
 		});
 
 		body.on("click", '[user-menu-id]', function () {
 			if (isMuiltTab(configurationCache) === "true" || isMuiltTab(configurationCache) === true) {
 				pearAdmin.instances.tabPage.changePage({
 					id: $(this).attr("user-menu-id"),
-					title: $(this).attr("user-menu-title"),
+					title: $(this).attr("user-menu-title") || $(this).text(),
 					url: $(this).attr("user-menu-url"),
 					close: true
 				}, 300);
@@ -636,10 +775,15 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 		});
 
 		body.on("click", ".setting", function () {
+			if (settingLayerIndex != null) {
+				layer.close(settingLayerIndex);
+				settingLayerIndex = null;
+				return;
+			}
 
 			var menuItem =
 				'<li class="layui-this" data-select-bgcolor="dark-theme" >' +
-				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover">' +
+				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover" data-i18n-title="setting.menuDark" data-i18n-aria="setting.menuDark" title="' + lang.t('setting.menuDark') + '" aria-label="' + lang.t('setting.menuDark') + '">' +
 				'<div><span style="display:block; width: 20%; float: left; height: 12px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 12px; background: white;"></span></div>' +
 				'<div><span style="display:block; width: 20%; float: left; height: 40px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 40px; background: #f4f5f7;"></span></div>' +
 				'</a>' +
@@ -647,7 +791,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			menuItem +=
 				'<li  data-select-bgcolor="light-theme" >' +
-				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover">' +
+				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover" data-i18n-title="setting.menuLight" data-i18n-aria="setting.menuLight" title="' + lang.t('setting.menuLight') + '" aria-label="' + lang.t('setting.menuLight') + '">' +
 				'<div><span style="display:block; width: 20%; float: left; height: 12px; background: white;"></span><span style="display:block; width: 80%; float: left; height: 12px; background: white;"></span></div>' +
 				'<div><span style="display:block; width: 20%; float: left; height: 40px; background: white;"></span><span style="display:block; width: 80%; float: left; height: 40px; background: #f4f5f7;"></span></div>' +
 				'</a>' +
@@ -655,7 +799,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			var menuHtml =
 				'<div class="pearone-color">\n' +
-				'<div class="color-title">菜单风格</div>\n' +
+				'<div class="color-title" data-i18n="setting.menuStyle">' + lang.t('setting.menuStyle') + '</div>\n' +
 				'<div class="color-content">\n' +
 				'<ul>\n' + menuItem + '</ul>\n' +
 				'</div>\n' +
@@ -663,7 +807,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			var headItem =
 				'<li class="layui-this" data-select-header="light-theme" >' +
-				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover">' +
+				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover" data-i18n-title="setting.menuLight" data-i18n-aria="setting.menuLight" title="' + lang.t('setting.menuLight') + '" aria-label="' + lang.t('setting.menuLight') + '">' +
 				'<div><span style="display:block; width: 20%; float: left; height: 12px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 12px; background: white;"></span></div>' +
 				'<div><span style="display:block; width: 20%; float: left; height: 40px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 40px; background: #f4f5f7;"></span></div>' +
 				'</a>' +
@@ -671,7 +815,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			headItem +=
 				'<li  data-select-header="dark-theme" >' +
-				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover">' +
+				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover" data-i18n-title="setting.menuDark" data-i18n-aria="setting.menuDark" title="' + lang.t('setting.menuDark') + '" aria-label="' + lang.t('setting.menuDark') + '">' +
 				'<div><span style="display:block; width: 20%; float: left; height: 12px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 12px; background: #28333E;"></span></div>' +
 				'<div><span style="display:block; width: 20%; float: left; height: 40px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 40px; background: #f4f5f7;"></span></div>' +
 				'</a>' +
@@ -679,7 +823,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			headItem +=
 				'<li  data-select-header="auto-theme" >' +
-				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover">' +
+				'<a href="javascript:;" data-skin="skin-blue" style="" class="clearfix full-opacity-hover" data-i18n-title="setting.auto" data-i18n-aria="setting.auto" title="' + lang.t('setting.auto') + '" aria-label="' + lang.t('setting.auto') + '">' +
 				'<div><span style="display:block; width: 20%; float: left; height: 12px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 12px; background: var(--global-primary-color);" ></span></div>' +
 				'<div><span style="display:block; width: 20%; float: left; height: 40px; background: #28333E;"></span><span style="display:block; width: 80%; float: left; height: 40px; background: #f4f5f7;"></span></div>' +
 				'</a>' +
@@ -687,29 +831,29 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 
 			var headHtml =
 				'<div class="pearone-color">\n' +
-				'<div class="color-title">顶栏风格</div>\n' +
+				'<div class="color-title" data-i18n="setting.headerStyle">' + lang.t('setting.headerStyle') + '</div>\n' +
 				'<div class="color-content">\n' +
 				'<ul>\n' + headItem + '</ul>\n' +
 				'</div>\n' +
 				'</div>';
 
 			var moreItem =
-				'<div class="layui-form-item"><div class="layui-input-inline" style="width:200px;"><input type="checkbox" name="control" lay-filter="control" lay-skin="switch"></div><span class="set-text">菜单分割</span></div>';
+				'<div class="layui-form-item hui-setting-row"><span class="set-text" data-i18n="setting.menuSplit">' + lang.t('setting.menuSplit') + '</span><div class="layui-input-inline"><input type="checkbox" name="control" lay-filter="control" lay-skin="switch"></div></div>';
 
 			moreItem +=
-				'<div class="layui-form-item"><div class="layui-input-inline" style="width:200px;"><input type="checkbox" name="muilt-tab" lay-filter="muilt-tab" lay-skin="switch"></div><span class="set-text">多选项卡</span></div>';
+				'<div class="layui-form-item hui-setting-row"><span class="set-text" data-i18n="setting.multiTab">' + lang.t('setting.multiTab') + '</span><div class="layui-input-inline"><input type="checkbox" name="muilt-tab" lay-filter="muilt-tab" lay-skin="switch"></div></div>';
 
 			moreItem +=
-				'<div class="layui-form-item"><div class="layui-input-inline" style="width:200px;"><input type="checkbox" name="banner" lay-filter="banner" lay-skin="switch"></div><span class="set-text">通栏布局</span></div>';
+				'<div class="layui-form-item hui-setting-row"><span class="set-text" data-i18n="setting.banner">' + lang.t('setting.banner') + '</span><div class="layui-input-inline"><input type="checkbox" name="banner" lay-filter="banner" lay-skin="switch"></div></div>';
 
 			moreItem +=
-				'<div class="layui-form-item"><div class="layui-input-inline" style="width:200px;"><input type="checkbox" name="footer" lay-filter="footer" lay-skin="switch"></div><span class="set-text">开启页脚</span></div>';
+				'<div class="layui-form-item hui-setting-row"><span class="set-text" data-i18n="setting.footer">' + lang.t('setting.footer') + '</span><div class="layui-input-inline"><input type="checkbox" name="footer" lay-filter="footer" lay-skin="switch"></div></div>';
 
 			moreItem +=
-				'<div class="layui-form-item"><div class="layui-input-inline" style="width:200px;"><input type="checkbox" name="dark" lay-filter="dark" lay-skin="switch"></div><span class="set-text">夜间模式</span></div>';
+				'<div class="layui-form-item hui-setting-row"><span class="set-text" data-i18n="setting.darkMode">' + lang.t('setting.darkMode') + '</span><div class="layui-input-inline"><input type="checkbox" name="dark" lay-filter="dark" lay-skin="switch"></div></div>';
 
 			var moreHtml = '<br><div class="pearone-color">\n' +
-				'<div class="color-title">更多设置</div>\n' +
+				'<div class="color-title" data-i18n="setting.moreSettings">' + lang.t('setting.moreSettings') + '</div>\n' +
 				'<div class="color-content">\n' +
 				'<form class="layui-form">\n' + moreItem + '</form>\n' +
 				'</div>\n' +
@@ -720,15 +864,18 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 				offset: 'r',
 				area: ['320px', '100%'],
 				title: false,
-				shade: 0.1,
+				shade: 0.15,
 				closeBtn: 0,
-				shadeClose: false,
+				shadeClose: true,
 				anim: -1,
 				skin: 'layer-anim-right',
 				move: false,
 				content: menuHtml + headHtml + buildColorHtml() + moreHtml,
+				end: function () {
+					settingLayerIndex = null;
+				},
 				success: function (layero, index) {
-
+					settingLayerIndex = index;
 					form.render();
 
 					var color = localStorage.getItem("theme-color");
@@ -759,35 +906,35 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 						});
 					})
 
-					form.on('switch(control)', function (data) {
-						localStorage.setItem("control", this.checked);
-						window.location.reload();
-					})
+					// layer 每次打开都会重建表单，事件只注册一次，避免重复触发
+					if (!settingEventsBound) {
+						settingEventsBound = true;
 
-					form.on('switch(muilt-tab)', function (data) {
-						localStorage.setItem("muilt-tab", this.checked);
-						window.location.reload();
-					})
+						form.on('switch(control)', function () {
+							localStorage.setItem("control", this.checked);
+							window.location.reload();
+						})
 
-					form.on('switch(auto-head)', function (data) {
-						localStorage.setItem("auto-head", this.checked);
-						pearAdmin.changeTheme();
-					})
+						form.on('switch(muilt-tab)', function () {
+							localStorage.setItem("muilt-tab", this.checked);
+							window.location.reload();
+						})
 
-					form.on('switch(banner)', function (data) {
-						localStorage.setItem("theme-banner", this.checked);
-						pearAdmin.bannerSkin(this.checked);
-					})
+						form.on('switch(banner)', function () {
+							localStorage.setItem("theme-banner", this.checked);
+							pearAdmin.bannerSkin(this.checked);
+						})
 
-					form.on('switch(footer)', function (data) {
-						localStorage.setItem("footer", this.checked);
-						pearAdmin.footer(this.checked);
-					})
+						form.on('switch(footer)', function () {
+							localStorage.setItem("footer", this.checked);
+							pearAdmin.footer(this.checked);
+						})
 
-					form.on('switch(dark)', function (data) {
-						localStorage.setItem("dark", this.checked);
-						pearAdmin.switchTheme(this.checked);
-					})
+						form.on('switch(dark)', function () {
+							localStorage.setItem("dark", this.checked);
+							pearAdmin.switchTheme(this.checked);
+						})
+					}
 
 					if (localStorage.getItem('theme-banner') === 'true') {
 						$('input[name="banner"]').attr('checked', 'checked')
@@ -861,20 +1008,20 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 		function getColorById(id) {
 			var color;
 			var flag = false;
-			$.each(configurationCache.colors, function (i, value) {
+			$.each(configurationCache.colors || [], function (i, value) {
 				if (value.id === id) {
 					color = value;
 					flag = true;
 				}
 			})
 			if (flag === false || configurationCache.theme.allowCustom === false) {
-				$.each(configurationCache.colors, function (i, value) {
+				$.each(configurationCache.colors || [], function (i, value) {
 					if (value.id === configurationCache.theme.defaultColor) {
 						color = value;
 					}
 				})
 			}
-			return color;
+			return color || { id: 'default', color: '#16baaa', second: '#ecf5ff' };
 		}
 
 		function buildColorHtml() {
@@ -883,7 +1030,7 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 				colors += "<span class='select-color-item' color-id='" + value.id + "' style='background-color:" + value.color +
 					";'></span>";
 			})
-			return "<div class='select-color'><div class='select-color-title'>主题颜色</div><div class='select-color-content'>" +
+			return "<div class='select-color'><div class='select-color-title' data-i18n='setting.themeColor'>" + lang.t('setting.themeColor') + "</div><div class='select-color-content'>" +
 				colors + "</div></div>"
 		}
 
@@ -917,11 +1064,11 @@ layui.define(['jquery', 'tools', 'element', 'yaml', 'form', 'layer', 'tabPage', 
 			}
 		}
 
-		window.onresize = function () {
+		window.addEventListener('resize', function () {
 			if (!fullscreen.isFullscreen()) {
 				$(".fullScreen").eq(0).removeClass("layui-icon-screen-restore");
 			}
-		}
+		});
 
 		$(window).on('resize', tools.debounce(function () {
 			if (pearAdmin.instances.menu && !pearAdmin.instances.menu.isCollapse && $(window).width() <= 768) {

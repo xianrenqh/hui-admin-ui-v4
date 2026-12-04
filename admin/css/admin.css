@@ -446,6 +446,26 @@ body,
 	line-height: 42px;
 }
 
+.pearone-color .hui-setting-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 6px;
+	padding-right: 8px;
+}
+
+.pearone-color .hui-setting-row .set-text {
+	height: auto;
+	line-height: 22px;
+	flex: 1;
+}
+
+.pearone-color .hui-setting-row .layui-input-inline {
+	width: auto;
+	margin-right: 0;
+	float: none;
+}
+
 .pearone-color .color-title {
 	padding: 15px 0 0px 20px;
 	margin-bottom: 4px;

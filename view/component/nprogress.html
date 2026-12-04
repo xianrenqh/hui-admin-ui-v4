@@ -9,9 +9,10 @@
 </div>
 
 <script>
-    layui.use(['nprogress', 'jquery', 'layer', 'code', 'element'], function() {
+    var huiNprogressPageId = layui.page ? layui.page.current() : null;
+    layui.use(['nprogress', 'jquery', 'page'], function() {
 			var nprogress = layui.nprogress;
-			var layer = layui.layer;
+			var page = layui.page;
 			var $ = layui.jquery;
 
 			$(".start").click(function() {
@@ -21,5 +22,8 @@
             $(".done").click(function() {
 				nprogress.done();
 			});
+
+			// 关闭标签时收起进度条，避免滞留
+			page.register({ destroy: function () { nprogress.done(); } }, huiNprogressPageId);
 		});
 </script>

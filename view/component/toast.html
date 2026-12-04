@@ -1,13 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge">
-		<title>通知组件</title>
-		<link rel="stylesheet" href="../../admin/css/toast-theme.css" />
-	</head>
-	<body>
+		<link rel="stylesheet" href="../../admin/css/toast-theme.css?v=4.0.26" />
 		<div class="pear-container">
 			<div class="layui-row layui-col-space10">
 				<div class="layui-col-md6">
@@ -37,11 +28,9 @@
 				</div>
 			</div>
 		</div>
-	</body>
 	<script>
-		layui.use(['toast', 'toast', 'jquery', 'layer', 'code', 'element'], function() {
+		layui.use(['toast', 'jquery'], function() {
 			var toast = layui.toast;
-			var layer = layui.layer;
 			var $ = layui.jquery;
 
 			$(".toast-success").click(function() {
@@ -108,5 +97,3 @@
 			})
 		});
 	</script>
-
-</html>

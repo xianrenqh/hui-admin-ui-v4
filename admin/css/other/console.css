@@ -1,81 +1,130 @@
+/* ============================================================
+ * 工作台样式（console.css）
+ * ============================================================ */
 
 .shortcut-menu {
-    width: 100%;
-	height: 66px;
-	background-color: #F8F8F8;
-	display: inline-block;
-	border-radius: 5px;
-	text-align: center;
-	margin-bottom: 3px;
+	width: 100%;
+	height: 60px;
+	background-color: var(--hui-bg-elevated, #f8fafc);
+	border: 1px solid transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .shortcut-menu i {
-	font-size: 30px;
-	height: 66px;
-	line-height: 66px;
+	font-size: 25px;
+	color: var(--hui-text-primary, #1e2430);
+	transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .shortcut-menu:hover {
-    box-shadow: 2px 0 8px 0 lightgray !important;
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 10%, var(--hui-bg-card, #ffffff));
+	border-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 32%, transparent);
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 14%, transparent) !important;
+}
+
+.shortcut-menu:hover i {
+	color: var(--global-primary-color, #16baaa);
+	transform: scale(1.06);
 }
 
 .shortcut-menu-label {
-    width: 100%;
-    display: inline-block;
-    text-align: center;
+	width: calc(100% + 8px);
+	margin: 6px -4px 0;
+	display: block;
+	text-align: center;
+	font-size: 12px;
+	line-height: 18px;
+	color: var(--hui-text-secondary, #64748b);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .deputy {
 	width: 100%;
-	height: 90px;
-	background-color: #F8F8F8;
-	display: inline-block;
-	border-radius: 5px;
+	height: 84px;
+	background-color: var(--hui-bg-elevated, #f8fafc);
+	border: 1px solid transparent;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
 	text-align: center;
-	margin-bottom: 3px;
+	cursor: pointer;
+	transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .deputy:hover {
-	box-shadow: 2px 0 8px 0 lightgray !important;
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 8%, var(--hui-bg-card, #ffffff));
+	border-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 30%, transparent);
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 12%, transparent) !important;
 }
 
 .deputy .deputy-label {
-	color: gray;
-	margin-top: 14px;
-	font-size: 14px;
+	color: var(--hui-text-secondary, #64748b);
+	font-size: 13px;
+	line-height: 1.4;
 }
 
 .deputy .deputy-count {
-    margin-top: 12px;
-	color: var(--global-primary-color);
-	font-size: 30px;
+	margin-top: 6px;
+	color: var(--global-primary-color, #16baaa);
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.15;
+	font-variant-numeric: tabular-nums;
 }
 
 .message-board {
-	padding: 0 10px 10px;
+	padding: 0 4px;
+	margin: 0;
 }
 
 .message-board li {
 	position: relative;
-	padding: 10px 0;
-	border-bottom: 1px solid #EEE;
+	padding: 12px 10px;
+	border-bottom: 1px solid var(--hui-divider, #f0f2f5);
+	border-radius: 8px;
+	transition: background-color 0.18s ease;
+}
+
+.message-board li:last-child {
+	border-bottom: none;
+}
+
+.message-board li:hover {
+	background-color: var(--hui-bg-elevated, #f8fafc);
 }
 
 .message-board li p {
-	padding-bottom: 10px;
-	padding-top: 3px;
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: var(--hui-text-primary, #1e2430);
 }
 
-.message-board li>span {
-	color: #999;
+.message-board li > span {
+	font-size: 12px;
+	color: var(--hui-text-muted, #94a3b8);
 	height: 24px;
 	line-height: 24px;
 }
 
 .message-board .message-board-reply {
 	position: absolute;
-	right: 20px;
-	bottom: 12px;
+	right: 10px;
+	bottom: 11px;
 	height: 24px;
-	line-height: 24px;
+	line-height: 22px;
+	padding: 0 10px;
+	border-radius: 5px;
 }

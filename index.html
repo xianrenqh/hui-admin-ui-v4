@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 	<head>
 		<title>Hui Admin 4.0</title>
 		<meta charset="utf-8">
+		<link rel="icon" href="./favicon.ico?v=4.0.26" type="image/x-icon" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-		<link rel="stylesheet" href="./component/hui/css/hui.css" />
-		<link rel="stylesheet" href="./admin/css/admin.css" />
-		<link rel="stylesheet" href="./admin/css/admin.dark.css" />
-		<link rel="stylesheet" href="./admin/css/variables.css" />
-		<link rel="stylesheet" href="./admin/css/reset.css" />
+		<link rel="stylesheet" href="./component/hui/css/hui.css?v=4.0.29" />
+		<link rel="stylesheet" href="./admin/css/admin.css?v=4.0.26" />
+		<link rel="stylesheet" href="./admin/css/admin.dark.css?v=4.0.26" />
+		<link rel="stylesheet" href="./admin/css/variables.css?v=4.0.28" />
+		<link rel="stylesheet" href="./admin/css/reset.css?v=4.0.26" />
         <link rel="stylesheet" id="layui-theme-dark-css" />
-		<link rel="stylesheet" href="./admin/css/hui-theme.css" />
+		<link rel="stylesheet" href="./admin/css/hui-theme.css?v=4.0.29" />
 	</head>
 	<!-- 结 构 代 码 -->
 	<body class="layui-layout-body pear-admin">
@@ -21,41 +22,49 @@
 				<!-- 菜 单 顶 部 -->
 				<div class="layui-logo">
 					<!-- 图 标 -->
-					<img class="logo">
+					<img class="logo" alt="">
 					<!-- 标 题 -->
 					<span class="title"></span>
 				</div>
 				<!-- 顶 部 左 侧 功 能 -->
 				<ul class="layui-nav layui-layout-left">
-					<li class="collapse layui-nav-item"><a href="#" class="layui-icon layui-icon-shrink-right"></a></li>
-					<li class="refresh layui-nav-item"><a href="#" class="layui-icon layui-icon-refresh-1" loading = 600></a></li>
+					<li class="collapse layui-nav-item"><a href="#" class="layui-icon layui-icon-shrink-right" data-i18n-title="header.collapseMenu" data-i18n-aria="header.collapseMenu" title="折叠菜单" aria-label="折叠菜单"></a></li>
+					<li class="refresh layui-nav-item"><a href="#" class="layui-icon layui-icon-refresh-1" data-i18n-title="header.refreshPage" data-i18n-aria="header.refreshPage" title="刷新当前页" aria-label="刷新当前页"></a></li>
 				</ul>
 				<!-- 多 系 统 菜 单 -->
 				<div id="control" class="layui-layout-control"></div>
 				<!-- 顶 部 右 侧 菜 单 -->
 				<ul class="layui-nav layui-layout-right">
-					<li class="layui-nav-item layui-hide-xs"><a href="#" class="menuSearch layui-icon layui-icon-search"></a></li>
+					<li class="layui-nav-item layui-hide-xs"><a href="#" class="menuSearch layui-icon layui-icon-search" data-i18n-title="header.searchMenu" data-i18n-aria="header.searchMenu" title="搜索菜单" aria-label="搜索菜单"></a></li>
 					<li class="layui-nav-item layui-hide-xs message"></li>
-					<li class="layui-nav-item layui-hide-xs"><a href="#" class="fullScreen layui-icon layui-icon-screen-full"></a></li>
+					<li class="layui-nav-item layui-hide-xs"><a href="#" class="fullScreen layui-icon layui-icon-screen-full" data-i18n-title="header.fullscreen" data-i18n-aria="header.fullscreen" title="全屏" aria-label="切换全屏"></a></li>
+					<!-- 语 言 切 换 -->
+					<li class="layui-nav-item language layui-hide-xs">
+						<a href="#" class="layui-icon layui-icon-website" data-i18n-title="header.switchLang" data-i18n-aria="header.switchLang" title="切换语言" aria-label="切换语言"></a>
+						<dl class="layui-nav-child">
+							<dd><a href="javascript:;" lang-option="zh-CN">简体中文</a></dd>
+							<dd><a href="javascript:;" lang-option="en-US">English</a></dd>
+						</dl>
+					</li>
 					<li class="layui-nav-item user">
 						<!-- 头 像 -->
-						<a class="layui-icon layui-icon-username" href="javascript:;"></a>
+						<a class="layui-icon layui-icon-username" href="javascript:;" data-i18n-title="header.userMenu" data-i18n-aria="header.userMenu" title="用户菜单" aria-label="用户菜单"></a>
 						<!-- 功 能 菜 单 -->
 						<dl class="layui-nav-child">
-							<dd><a user-menu-url="view/profile/index.html" user-menu-id="5555" user-menu-title="基本资料">基本资料</a></dd>
-							<dd><a href="javascript:void(0);" class="logout">注销登录</a></dd>
+							<dd><a user-menu-url="view/profile/index.html" user-menu-id="5555" user-menu-title="基本资料" data-i18n="header.profile">基本资料</a></dd>
+							<dd><a href="javascript:void(0);" class="logout" data-i18n="header.logout">注销登录</a></dd>
 						</dl>
 					</li>
 					<!-- 主 题 配 置 -->
-					<li class="layui-nav-item setting"><a href="#" class="layui-icon layui-icon-more-vertical"></a></li>
+					<li class="layui-nav-item setting"><a href="#" class="layui-icon layui-icon-more-vertical" data-i18n-title="header.themeSetting" data-i18n-aria="header.themeSetting" title="主题设置" aria-label="主题设置"></a></li>
 				</ul>
 			</div>
 			<!-- 侧 边 区 域 -->
-			<div class="layui-side layui-bg-black">
+			<div class="layui-side layui-bg-black" role="navigation" aria-label="主导航">
 				<!-- 菜 单 顶 部 -->
 				<div class="layui-logo">
 					<!-- 图 标 -->
-					<img class="logo">
+					<img class="logo" alt="">
 					<!-- 标 题 -->
 					<span class="title"></span>
 				</div>
@@ -65,7 +74,7 @@
 				</div>
 			</div>
 			<!-- 视 图 页 面 -->
-			<div class="layui-body">
+			<div class="layui-body" role="main">
 				<!-- 内 容 页 面 -->
 				<div id="content"></div>
 			</div>
@@ -81,11 +90,11 @@
 		</div>
 		<!-- 移 动 端 便 捷 操 作 -->
 		<div class="pear-collapsed-pe collapse">
-			<a href="#" class="layui-icon layui-icon-shrink-right"></a>
+			<a href="#" class="layui-icon layui-icon-shrink-right" data-i18n-title="header.expandMenu" data-i18n-aria="header.expandMenu" title="展开菜单" aria-label="展开菜单"></a>
 		</div>
 		<!-- 依 赖 脚 本 -->
 		<script src="./component/layui/layui.js"></script>
-		<script src="./component/hui/hui.js"></script>
+		<script src="./component/hui/hui.js?v=4.0.26"></script>
 		<!-- 框 架 初 始 化 -->
 		<script>
 			layui.use(['admin','jquery','popup'], function() {

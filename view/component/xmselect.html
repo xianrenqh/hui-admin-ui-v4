@@ -1,0 +1,282 @@
+<div class="pear-container xmselect-demo">
+	<div class="layui-row layui-col-space10">
+		<div class="layui-col-md6">
+			<div class="layui-card">
+				<div class="layui-card-header">基础多选</div>
+				<div class="layui-card-body">
+					<p class="layui-pd">支持搜索、全选/反选工具栏，选中项以标签形式展示，超出数量折叠。</p>
+					<div id="xm-base"></div>
+					<div class="layui-btn-container layui-mt10">
+						<button type="button" class="layui-btn layui-btn-sm js-base-get">获取选中值</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-base-set">设为「广州 / 深圳」</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-base-clear">清空</button>
+					</div>
+					<div class="xmselect-demo-out" id="xm-base-out">-</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md6">
+			<div class="layui-card">
+				<div class="layui-card-header">单选与上限</div>
+				<div class="layui-card-body">
+					<p class="layui-pd"><code>radio</code> 切换为单选，<code>max</code> 限制最多可选，达到上限后其余项自动禁用。</p>
+					<div id="xm-radio"></div>
+					<div id="xm-max" class="layui-mt10"></div>
+					<div class="xmselect-demo-out" id="xm-radio-out">-</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md12">
+			<div class="layui-card">
+				<div class="layui-card-header">树形多选</div>
+				<div class="layui-card-body">
+					<p class="layui-pd"><code>tree.show</code> 开启层级数据，父节点勾选可联动子节点，<code>getTreeValue()</code> 取叶子节点值。</p>
+					<div class="layui-row layui-col-space10">
+						<div class="layui-col-md6">
+							<div id="xm-tree"></div>
+						</div>
+						<div class="layui-col-md6">
+							<div class="layui-btn-container">
+								<button type="button" class="layui-btn layui-btn-sm js-tree-strict">严格模式（父子不联动）</button>
+								<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-tree-relax">非严格模式（父子联动）</button>
+								<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-tree-get">取叶子节点</button>
+							</div>
+							<div class="xmselect-demo-out" id="xm-tree-out">-</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md12">
+			<div class="layui-card">
+				<div class="layui-card-header">用法</div>
+				<div class="layui-card-body">
+<pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow:auto;">layui.use(['xmSelect'], function () {
+    var xmSelect = layui.xmSelect;
+
+    var inst = xmSelect.render({
+        el: '#xm-base',            // 渲染容器
+        language: 'zn',            // 内置文案语言：zn / en
+        tips: '请选择',
+        data: [{ name: '北京', value: '1', selected: true }],
+        toolbar: { show: true, list: ['CLEAR', 'ALL', 'REVERSE'] },
+        search: { show: true },
+        model: { label: { type: 'text', count: 3 } },
+        max: 5,                    // 最多可选
+        theme: { color: '#009688' }, // 与全局主题色联动
+        on: function (data) {      // data.arr 为选中项集合
+            console.log(data.arr);
+        }
+    });
+
+    inst.getValue();               // 选中项数组
+    inst.setValue(['2', '3']);     // 按 value 赋值
+    inst.clear();                  // 清空
+    inst.disabled(true);           // 禁用 / 启用
+    inst.getTreeValue();           // 树形模式取叶子节点
+});</pre>
+					<blockquote class="layui-elem-quote layui-quote-nm layui-mt10">
+						xm-select 采用 Apache License 2.0，版权归 maplemei 所有，随包分发时请保留
+						<code>component/hui/module/extends/xmSelect.LICENSE</code>。
+					</blockquote>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.xmselect-demo .xmselect-demo-out {
+		margin-top: 10px;
+		padding: 8px 10px;
+		border-radius: 4px;
+		background-color: var(--global-second-color, #ecf5ff);
+		color: var(--global-primary-color, #009688);
+		font-size: 13px;
+		min-height: 20px;
+		word-break: break-all;
+	}
+
+	.xmselect-demo xm-select {
+		max-width: 100%;
+	}
+</style>
+
+<script>
+var huiXmSelectPageId = layui.page ? layui.page.current() : null;
+layui.use(['xmSelect', 'page', 'layer', 'lang', 'jquery'], function () {
+	var xmSelect = layui.xmSelect;
+	var pageMod = layui.page;
+	var layer = layui.layer;
+	var lang = layui.lang;
+	var $ = layui.jquery;
+
+	var PRIMARY = (getComputedStyle(document.documentElement).getPropertyValue('--global-primary-color') || '#009688').trim();
+
+	// 演示页自身文案：随框架语言切换，同时把 language 透传给 xm-select 的内置文案
+	var TXT = {
+		zh: {
+			language: 'zn', baseTips: '请选择城市', radioTips: '单选一个城市', maxTips: '最多选 3 个',
+			treeTips: '请选择地区', search: '输入城市名搜索', none: '未选择',
+			strict: '已切换为严格模式', relax: '已切换为父子联动', leaf: '叶子节点：'
+		},
+		en: {
+			language: 'en', baseTips: 'Select cities', radioTips: 'Pick one city', maxTips: 'Up to 3 cities',
+			treeTips: 'Select areas', search: 'Search by name', none: 'Nothing selected',
+			strict: 'Switched to strict mode', relax: 'Switched to linked mode', leaf: 'Leaf nodes: '
+		}
+	};
+
+	function text() {
+		return TXT[lang.get().indexOf('en') === 0 ? 'en' : 'zh'];
+	}
+
+	function el(sel) {
+		return pageMod.$(sel, huiXmSelectPageId)[0];
+	}
+
+	var CITY = [
+		{ name: '北京', value: '110000' },
+		{ name: '上海', value: '310000' },
+		{ name: '广州', value: '440100' },
+		{ name: '深圳', value: '440300', disabled: false },
+		{ name: '杭州', value: '330100' },
+		{ name: '成都', value: '510100' },
+		{ name: '武汉', value: '420100' },
+		{ name: '西安', value: '610100' }
+	];
+
+	var AREA = [{
+		name: '广东省',
+		value: 'gd',
+		children: [
+			{ name: '广州市', value: 'gd-gz' },
+			{ name: '深圳市', value: 'gd-sz' },
+			{ name: '珠海市', value: 'gd-zh' }
+		]
+	}, {
+		name: '浙江省',
+		value: 'zj',
+		children: [
+			{ name: '杭州市', value: 'zj-hz' },
+			{ name: '宁波市', value: 'zj-nb' }
+		]
+	}, {
+		name: '四川省',
+		value: 'sc',
+		children: [
+			{ name: '成都市', value: 'sc-cd' },
+			{ name: '绵阳市', value: 'sc-my' }
+		]
+	}];
+
+	function out(sel, text) {
+		pageMod.$(sel, huiXmSelectPageId).text(text);
+	}
+
+	function names(arr) {
+		if (!arr || !arr.length) return text().none;
+		return arr.map(function (item) { return item.name + '(' + item.value + ')'; }).join('、');
+	}
+
+	function removeInstances() {
+		base = radio = maxIns = tree = null;
+		pageMod.$('xm-select', huiXmSelectPageId).remove();
+	}
+
+	var base, radio, maxIns, tree;
+
+	function renderAll() {
+		removeInstances();
+
+		base = xmSelect.render({
+			el: el('#xm-base'),
+			language: text().language,
+			tips: text().baseTips,
+			data: CITY,
+			theme: { color: PRIMARY },
+			toolbar: { show: true, list: ['CLEAR', 'ALL', 'REVERSE'] },
+			search: { show: true, placeholder: text().search },
+			model: { label: { type: 'text', count: 3 } },
+			on: function (data) {
+				out('#xm-base-out', names(data.arr));
+			}
+		});
+
+		radio = xmSelect.render({
+			el: el('#xm-radio'),
+			language: text().language,
+			tips: text().radioTips,
+			radio: { show: true, type: 1 },
+			autoRow: false,
+			data: CITY,
+			theme: { color: PRIMARY },
+			on: function (data) {
+				out('#xm-radio-out', names(data.arr));
+			}
+		});
+
+		maxIns = xmSelect.render({
+			el: el('#xm-max'),
+			language: text().language,
+			tips: text().maxTips,
+			max: 3,
+			data: CITY,
+			theme: { color: PRIMARY }
+		});
+
+		tree = renderTree(true);
+	}
+
+	function renderTree(checkStrictly) {
+		return xmSelect.render({
+			el: el('#xm-tree'),
+			language: text().language,
+			tips: text().treeTips,
+			data: AREA,
+			theme: { color: PRIMARY },
+			tree: { show: true, checkStrictly: checkStrictly, showFolderIcon: true, showLine: true, indent: 20 },
+			model: { label: { type: 'text', count: 4 } },
+			on: function (data) {
+				out('#xm-tree-out', names(data.arr));
+			}
+		});
+	}
+
+	renderAll();
+
+	pageMod.$('.js-base-get', huiXmSelectPageId).on('click', function () {
+		out('#xm-base-out', names(base.getValue()));
+	});
+	pageMod.$('.js-base-set', huiXmSelectPageId).on('click', function () {
+		base.setValue(['440100', '440300']);
+		out('#xm-base-out', names(base.getValue()));
+	});
+	pageMod.$('.js-base-clear', huiXmSelectPageId).on('click', function () {
+		base.clear();
+		out('#xm-base-out', names(base.getValue()));
+	});
+	pageMod.$('.js-tree-strict', huiXmSelectPageId).on('click', function () {
+		tree = renderTree(true);
+		out('#xm-tree-out', text().strict);
+	});
+	pageMod.$('.js-tree-relax', huiXmSelectPageId).on('click', function () {
+		tree = renderTree(false);
+		out('#xm-tree-out', text().relax);
+	});
+	pageMod.$('.js-tree-get', huiXmSelectPageId).on('click', function () {
+		layer.msg(text().leaf + JSON.stringify(tree.getTreeValue()));
+	});
+
+	// 语言切换时整体重渲染，让 xm-select 的内置文案跟随语言
+	$(document).on('hui:langchange.xmSelectDemo', renderAll);
+
+	pageMod.register({
+		destroy: function () {
+			$(document).off('hui:langchange.xmSelectDemo');
+			// xm-select 1.2.x 无实例销毁 API，移除其自定义元素即可清掉 DOM 与事件代理
+			removeInstances();
+		}
+	}, huiXmSelectPageId);
+});
+</script>

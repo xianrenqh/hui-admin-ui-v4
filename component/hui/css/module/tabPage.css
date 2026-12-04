@@ -1,11 +1,12 @@
 .pear-tab-page {
+	--pear-tab-header-height: 42px;
 	margin: 0px;
 	overflow: hidden;
 	height: 100% !important;
 }
 
 .pear-tab-page .layui-tab-content {
-	height: calc(100% - 42px) !important;
+	height: calc(100% - var(--pear-tab-header-height)) !important;
 }
 
 .pear-tab-page .layui-tab-content .layui-tab-item {
@@ -73,7 +74,7 @@
 }
 
 .pear-tab-page > .layui-tab-title .layui-this .pear-tab-page-active {
-	background-color: var(--global-primary-color) !important;
+	background-color: #ffffff !important;
 }
 
 .pear-tab-page > .layui-tab-title .layui-tab-close:hover {
@@ -96,7 +97,7 @@
 
 .pear-tab-page .layui-tab-control>li {
 	position: absolute;
-	top: 0px;
+	top: calc((var(--pear-tab-header-height) - 40px) / 2);
 	height: 40px;
 	line-height: 40px;
 	width: 40px;
@@ -217,8 +218,8 @@
 	position: absolute;
 	display: none;
 	width: 100%;
-	height: calc(100% - 42px);
-	top: 42px;
+	height: calc(100% - var(--pear-tab-header-height));
+	top: var(--pear-tab-header-height);
 	z-index: 19;
 	background-color: #fff
 }

@@ -1,44 +1,72 @@
 /* ============================================================
  * Hui Admin 视觉优化层（hui-theme.css）
- * 参考“深色侧边栏 + 白色顶栏 + 浅灰内容区 + 圆角卡片 + 无边框表格”的
- * 现代中后台风格，仅做外观覆盖，不改变任何结构/行为。
- * 依赖：variables.css 中的 --global-primary-color；加载顺序在本文件之前即可。
+ * 现代中后台精致视觉系统：柔和层级、圆角卡片、胶囊导航、
+ * 清晰排版与明暗双模一致性。仅做外观覆盖，不改变结构/行为。
+ * 依赖：variables.css 中的设计令牌；加载顺序在本文件之前即可。
  * ============================================================ */
+
+body.pear-admin {
+	font-family: var(--hui-font-sans);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	color: var(--hui-text-primary);
+}
 
 /* ---------- 1. 侧边栏（深色主题） ---------- */
 
+.pear-admin .dark-theme.layui-side {
+	box-shadow: 2px 0 12px rgba(15, 23, 42, 0.14);
+}
+
 .pear-admin .dark-theme.layui-side .layui-side-scroll,
 .pear-admin .layui-side .dark-theme.layui-side-scroll {
-	background-color: #252b34 !important;
+	background-color: #1e242e !important;
 }
 
 .pear-admin .dark-theme.layui-side .layui-logo {
-	background-color: #1f252e !important;
-	border-bottom: 1px solid rgba(255, 255, 255, .07) !important;
+	background-color: #181d26 !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
 .pear-admin .dark-theme.layui-side .layui-logo .title {
-	color: #ffffff;
-	letter-spacing: .5px;
+	color: #f8fafc;
+	font-weight: 600;
+	letter-spacing: 0.4px;
 }
 
 .pear-admin .pear-menu.layui-nav-tree {
 	background-color: transparent !important;
+	padding: 6px 0 16px;
 }
 
 /* 一级分组行 */
 .pear-admin .pear-menu > .layui-nav-item > a {
-	color: #aeb7c4;
-	height: 45px;
-	line-height: 45px;
-	margin: 2px 10px;
-	border-radius: 6px;
-	transition: background-color .2s, color .2s;
+	color: #aeb8c7;
+	height: 44px;
+	line-height: 44px;
+	margin: 3px 10px;
+	padding-left: 16px;
+	border-radius: 8px;
+	font-size: 13.5px;
+	font-weight: 500;
+	transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pear-admin .pear-menu > .layui-nav-item > a > i {
+	font-size: 15px;
+	margin-right: 10px;
+	opacity: 0.85;
+	transition: opacity 0.2s ease;
 }
 
 .pear-admin .pear-menu > .layui-nav-item > a:hover {
 	color: #ffffff;
-	background-color: rgba(255, 255, 255, .06);
+	background-color: rgba(255, 255, 255, 0.07);
+}
+
+.pear-admin .pear-menu > .layui-nav-item > a:hover > i,
+.pear-admin .pear-menu > .layui-nav-item.layui-nav-itemed > a > i {
+	opacity: 1;
 }
 
 /* 展开的分组 */
@@ -50,7 +78,10 @@
 /* 子菜单容器透明化，让父级底色透出 */
 .pear-admin .pear-menu .layui-nav-child {
 	background-color: transparent !important;
-	padding-bottom: 6px;
+	border: none !important;
+	box-shadow: none !important;
+	border-radius: 0;
+	padding: 2px 0 6px;
 }
 
 .pear-admin .pear-menu .layui-nav-child dd {
@@ -59,45 +90,62 @@
 
 /* 子菜单行（选中/未选中统一 margin+padding，保证文字对齐） */
 .pear-admin .pear-menu .layui-nav-child dd > a {
-	color: #93a0b1;
-	height: 42px;
-	line-height: 42px;
+	color: #94a3b8;
+	height: 40px;
+	line-height: 40px;
 	margin: 2px 10px;
-	padding: 0 14px 0 36px;
-	border-radius: 6px;
-	transition: background-color .2s, color .2s;
+	padding: 0 14px 0 38px;
+	border-radius: 8px;
+	font-size: 13px;
+	transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .pear-admin .pear-menu .layui-nav-child dd > a:hover {
 	color: #ffffff;
-	background-color: rgba(255, 255, 255, .07);
+	background-color: rgba(255, 255, 255, 0.07);
 }
 
-/* 选中项：teal 实底圆角胶囊，与上级对齐补满整行 */
+/* 选中项：主题色实底圆角胶囊 + 柔和投影 */
 .pear-admin .pear-menu .layui-nav-child dd.layui-this > a,
 .pear-admin .pear-menu .layui-this > a.site-demo-active,
 .pear-admin .pear-menu dd.layui-this a {
 	background-color: var(--global-primary-color, #16baaa) !important;
 	color: #ffffff !important;
+	font-weight: 500;
 	margin: 2px 10px !important;
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 32%, transparent);
 }
 
-/* 侧边栏（浅色主题同样使用 teal 胶囊选中态） */
+/* 侧边栏（浅色主题同样使用胶囊选中态） */
+.pear-admin .light-theme.layui-side {
+	border-right: 1px solid var(--hui-border);
+	box-shadow: 2px 0 10px rgba(15, 23, 42, 0.04) !important;
+}
+
 .pear-admin .light-theme.layui-side .layui-side-scroll {
 	background-color: #ffffff !important;
 }
 
+.pear-admin .light-theme.layui-side .layui-logo {
+	border-bottom: 1px solid var(--hui-border) !important;
+}
+
 .pear-admin .light-theme .pear-menu > .layui-nav-item > a {
-	color: #4b5563;
-	height: 45px;
-	line-height: 45px;
-	margin: 2px 10px;
-	border-radius: 6px;
+	color: #475569;
+	height: 44px;
+	line-height: 44px;
+	margin: 3px 10px;
+	border-radius: 8px;
 }
 
 .pear-admin .light-theme .pear-menu > .layui-nav-item > a:hover {
 	color: var(--global-primary-color, #16baaa);
-	background-color: #f3f5f7;
+	background-color: #f1f5f9;
+}
+
+.pear-admin .light-theme .pear-menu > .layui-nav-item.layui-nav-itemed > a {
+	color: var(--global-primary-color, #16baaa);
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 10%, transparent);
 }
 
 .pear-admin .light-theme .pear-menu .layui-nav-child {
@@ -109,12 +157,17 @@
 }
 
 .pear-admin .light-theme .pear-menu .layui-nav-child dd > a {
-	color: #6b7280;
-	height: 42px;
-	line-height: 42px;
+	color: #64748b;
+	height: 40px;
+	line-height: 40px;
 	margin: 2px 10px;
-	padding: 0 14px 0 36px;
-	border-radius: 6px;
+	padding: 0 14px 0 38px;
+	border-radius: 8px;
+}
+
+.pear-admin .light-theme .pear-menu .layui-nav-child dd > a:hover {
+	color: var(--global-primary-color, #16baaa);
+	background-color: #f8fafc;
 }
 
 .pear-admin .light-theme .pear-menu .layui-nav-child dd.layui-this > a,
@@ -122,131 +175,447 @@
 	background-color: var(--global-primary-color, #16baaa) !important;
 	color: #ffffff !important;
 	margin: 2px 10px !important;
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--global-primary-color, #16baaa) 26%, transparent);
 }
 
-/* ---------- 2. 顶栏与标签页 ---------- */
+/* ---------- 多级子菜单：按层级递进缩进 ---------- */
+
+.pear-admin .pear-menu .layui-nav-child:not(.layui-nav-hover) dd > a {
+	padding-left: calc(52px + (var(--pear-menu-depth, 1) - 1) * 16px);
+}
+
+.pear-admin .pear-menu .layui-nav-child:not(.layui-nav-hover) dd > a > span {
+	margin-left: 0 !important;
+}
+
+/* ---------- 折叠侧边栏：图标居中 ---------- */
+
+.pear-mini .pear-menu > .layui-nav-item > a,
+.pear-mini .pear-menu .layui-nav-child:not(.layui-nav-hover) dd > a {
+	width: 40px;
+	padding-left: 0;
+	padding-right: 0;
+	text-align: center;
+}
+
+.pear-mini .pear-menu > .layui-nav-item > a > i,
+.pear-mini .pear-menu .layui-nav-child:not(.layui-nav-hover) dd > a > i {
+	margin-right: 0;
+}
+
+/* ---------- 2. 顶栏与交互胶囊 ---------- */
 
 .pear-admin .layui-header {
-	box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+	border-bottom: 1px solid var(--hui-border);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-/* 标签页：紧凑圆角胶囊，选中实底 */
-.pear-admin .pear-tab-page .layui-tab-title {
-	padding: 0 10px;
-	height: 56px;
+.pear-admin .layui-header .layui-nav .layui-nav-bar {
+	display: none !important;
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li {
-	height: 32px;
-	line-height: 32px;
-	margin: 12px 3px;
-	padding: 0 14px;
-	border-radius: 6px;
-	color: #6b7280;
-	border-bottom: none;
+.pear-admin .layui-header .layui-nav .layui-nav-item {
+	line-height: 60px;
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li:hover {
+.pear-admin .layui-header .layui-nav .layui-nav-item > a {
+	color: #475569;
+	font-size: 16px;
+	padding: 0 12px;
+	margin: 12px 2px;
+	height: 36px;
+	line-height: 36px;
+	border-radius: 8px;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pear-admin .layui-header .layui-nav .layui-nav-item > a:hover {
+	background-color: #f1f5f9;
 	color: var(--global-primary-color, #16baaa);
-	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 10%, transparent);
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li.layui-this {
+.pear-admin .layui-header.dark-theme .layui-nav .layui-nav-item > a:hover,
+.pear-admin.pear-admin-dark .layui-header .layui-nav .layui-nav-item > a:hover {
+	background-color: rgba(255, 255, 255, 0.08);
+	color: #ffffff !important;
+}
+
+.pear-admin .layui-header.auto-theme .layui-nav .layui-nav-item > a:hover {
+	background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 未读徽标：精致白边环绕 */
+.pear-admin .pear-msg-badge {
+	top: 4px;
+	right: 2px;
+	min-width: 17px;
+	height: 17px;
+	line-height: 17px;
+	padding: 0 5px;
+	border-radius: 999px;
+	font-size: 10px;
+	font-weight: 600;
+	box-shadow: 0 0 0 2px var(--hui-bg-card, #ffffff);
+}
+
+.pear-admin.pear-admin-dark .pear-msg-badge {
+	box-shadow: 0 0 0 2px #141414;
+}
+
+/* 下拉面板：柔和浮层阴影（仅顶栏与标签栏下拉，不影响侧边栏内联子菜单） */
+.pear-admin .layui-header .layui-nav-child,
+.pear-admin .pear-tab-page .layui-nav-child {
+	border-radius: 10px;
+	border: 1px solid var(--hui-border);
+	box-shadow: var(--hui-shadow-popover);
+	padding: 6px;
+}
+
+.pear-admin .layui-layout-right .layui-nav-child {
+	top: 56px;
+	right: 0;
+	border: 1px solid var(--hui-border);
+	border-radius: 10px;
+}
+
+.pear-admin .layui-layout-right .layui-nav-child dd > a {
+	border-radius: 6px;
+	line-height: 34px;
+	height: 34px;
+	padding: 0 14px;
+	font-size: 13px;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* ---------- 3. 标签页：轻盈紧凑胶囊 ---------- */
+
+.pear-admin .pear-tab-page {
+	--pear-tab-header-height: 46px;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title {
+	padding: 0 12px;
+	height: var(--pear-tab-header-height);
+	border: none;
+	border-bottom: 1px solid var(--hui-border);
+	background-color: var(--hui-bg-card);
+	box-sizing: border-box;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li {
+	height: 30px;
+	line-height: 30px;
+	margin: 8px 4px 8px 0;
+	padding: 0 13px;
+	border-radius: 7px;
+	border-right: none;
+	color: var(--hui-text-secondary);
+	font-size: 13px;
+	font-weight: 500;
+	background-color: transparent;
+	transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li .pear-tab-page-active {
+	width: 6px;
+	height: 6px;
+	margin-right: 8px;
+	background-color: #cbd5e1;
+	vertical-align: middle;
+	transition: background-color 0.2s ease;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li:hover {
+	color: var(--global-primary-color, #16baaa);
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 9%, transparent);
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li:hover .pear-tab-page-active {
+	background-color: var(--global-primary-color, #16baaa);
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li.layui-this {
 	background-color: var(--global-primary-color, #16baaa) !important;
 	color: #ffffff !important;
 	border-bottom: none;
-	border-radius: 6px;
+	border-radius: 7px;
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--global-primary-color, #16baaa) 28%, transparent);
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li.layui-this:after {
+.pear-admin .pear-tab-page > .layui-tab-title li.layui-this:after {
 	display: none;
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li.layui-this .layui-tab-close {
-	color: rgba(255, 255, 255, .85);
+.pear-admin .pear-tab-page > .layui-tab-title li.layui-this .layui-tab-close {
+	color: rgba(255, 255, 255, 0.85);
 }
 
-.pear-admin .pear-tab-page .layui-tab-title li .layui-tab-close:hover {
+.pear-admin .pear-tab-page > .layui-tab-title li .layui-tab-close {
+	margin-left: 6px;
+	border-radius: 50%;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li .layui-tab-close:hover {
+	background-color: rgba(245, 108, 108, 0.16);
+	color: #ef4444;
+}
+
+.pear-admin .pear-tab-page > .layui-tab-title li.layui-this .layui-tab-close:hover {
+	background-color: rgba(255, 255, 255, 0.22);
+	color: #ffffff;
+}
+
+/* 标签栏右侧功能钮与滚动钮对齐 46px 高度 */
+.pear-admin .pear-tab-page .layui-tab-control > li {
+	top: 5px;
+	height: 36px;
+	line-height: 36px;
+	width: 36px;
+	border-radius: 7px;
+	border: none !important;
 	background-color: transparent;
-	color: #f56c6c;
-	border-radius: 4px;
 }
 
-/* ---------- 3. 内容区与卡片（仅浅色内容模式） ---------- */
-
-body:not(.pear-admin-dark) .pear-admin .layui-body {
-	background-color: #f5f6f8;
+.pear-admin .pear-tab-page .layui-tab-control .layui-tab-tool {
+	right: 6px;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-card {
-	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
-	border: 1px solid #eef0f3;
+.pear-admin .pear-tab-page .layui-tab-control .layui-tab-next {
+	right: 44px;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-card-header {
-	border-bottom-color: #f2f3f5;
+.pear-admin .pear-tab-page .layui-tab-control .layui-tab-prev {
+	left: 6px;
 }
 
-/* ---------- 4. 表格现代化（仅浅色内容模式） ---------- */
-
-body:not(.pear-admin-dark) .pear-admin .layui-table-view {
-	border-color: #eef0f3;
-	box-shadow: none;
-	border-radius: 8px;
-	overflow: hidden;
+.pear-admin .pear-tab-page .layui-tab-tool .layui-nav-child {
+	top: 42px;
+	right: 0;
+	border: 1px solid var(--hui-border);
+	box-shadow: var(--hui-shadow-popover);
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table-header {
-	background-color: #fafbfc;
+/* ---------- 4. 内容区与卡片（修复选择器并支持明暗双模） ---------- */
+
+body.pear-admin:not(.pear-admin-dark) .layui-body {
+	background-color: var(--hui-bg-page);
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table th {
-	color: #616675;
+body.pear-admin .pear-container {
+	padding: 16px;
+}
+
+body.pear-admin .layui-card {
+	border-radius: var(--hui-radius-card, 14px);
+	background-color: var(--hui-bg-card);
+	border: 1px solid var(--hui-border);
+	box-shadow: var(--hui-shadow-card);
+	transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+body.pear-admin .layui-card-header {
+	height: 48px;
+	line-height: 48px;
+	padding: 0 20px;
+	font-size: 14.5px;
 	font-weight: 600;
+	color: var(--hui-text-primary);
+	border-bottom: 1px solid var(--hui-divider);
+}
+
+body.pear-admin .layui-card-body {
+	padding: 18px 20px;
+}
+
+/* ---------- 5. 表格现代化（清透无竖线 + 柔和行分割，参考现代 SaaS 风格） ---------- */
+
+body.pear-admin:not(.pear-admin-dark) .layui-table-view {
+	border: 1px solid var(--hui-border);
+	box-shadow: none;
+	border-radius: 12px;
+	overflow: hidden;
+	background-color: #ffffff;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-table-header {
+	background-color: #f8fafc;
+	border-bottom: 1px solid var(--hui-divider);
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-table th {
+	color: #475569;
+	font-weight: 600;
+	font-size: 13px;
 	background-color: transparent;
+	border-left: none !important;
+	border-right: none !important;
+	border-top: none !important;
+	border-bottom: 1px solid var(--hui-divider) !important;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table td {
-	color: #3f4552;
+body.pear-admin:not(.pear-admin-dark) .layui-table td {
+	color: #334155;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	border-left: none !important;
+	border-right: none !important;
+	border-top: none !important;
+	border-bottom: 1px solid #f1f5f9 !important;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table th,
-body:not(.pear-admin-dark) .pear-admin .layui-table td {
-	border-color: #f2f3f5;
+body.pear-admin:not(.pear-admin-dark) .layui-table-cell {
+	height: 36px;
+	line-height: 36px;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table-hover {
-	background-color: #f6fafa;
+body.pear-admin:not(.pear-admin-dark) .layui-table-hover {
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 4.5%, #ffffff);
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-table-tool,
-body:not(.pear-admin-dark) .pear-admin .layui-table-page {
-	border-color: #f2f3f5;
+body.pear-admin:not(.pear-admin-dark) .layui-table-tool,
+body.pear-admin:not(.pear-admin-dark) .layui-table-page,
+body.pear-admin:not(.pear-admin-dark) .layui-table-total {
+	border-color: var(--hui-divider);
+	background-color: #ffffff;
 }
 
-/* ---------- 5. 按钮 / 表单 / 分页 ---------- */
+body.pear-admin:not(.pear-admin-dark) .layui-table-tool {
+	padding: 12px 16px;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-table-tool-self > div {
+	border-radius: 8px;
+	border-color: #e2e8f0;
+	color: #64748b;
+	transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-table-tool-self > div:hover {
+	border-color: var(--global-primary-color, #16baaa);
+	color: var(--global-primary-color, #16baaa);
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 6%, #ffffff);
+}
+
+/* ---------- 6. 按钮 / 状态胶囊 / 表单 / 弹窗细节 ---------- */
 
 .pear-admin .layui-btn {
+	border-radius: 8px;
+	font-weight: 500;
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--global-primary-color, #16baaa) 22%, transparent);
+	transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.pear-admin .layui-btn:hover {
+	transform: translateY(-0.5px);
+}
+
+.pear-admin .layui-btn:active {
+	transform: translateY(0.5px);
+}
+
+.pear-admin .layui-btn.layui-btn-xs {
 	border-radius: 6px;
+	box-shadow: none;
+}
+
+.pear-admin .layui-btn.layui-btn-normal {
+	background-color: #2563eb !important;
+	box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+}
+
+.pear-admin .layui-btn.layui-btn-warm {
+	background-color: #f59e0b !important;
+	box-shadow: 0 2px 6px rgba(245, 158, 11, 0.24);
+}
+
+.pear-admin .layui-btn.layui-btn-danger {
+	background-color: #ef4444 !important;
+	box-shadow: 0 2px 6px rgba(239, 68, 68, 0.24);
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-btn.layui-btn-primary {
+	background-color: #ffffff !important;
+	border-color: #dce3ee;
+	color: #475569 !important;
+	box-shadow: none;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-btn.layui-btn-primary:hover {
+	border-color: var(--global-primary-color, #16baaa);
+	color: var(--global-primary-color, #16baaa) !important;
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 5%, #ffffff) !important;
+}
+
+/* 通用柔和状态胶囊（参考 SaaS 状态徽标） */
+.hui-status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	line-height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: 12px;
 	font-weight: 500;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-input,
-body:not(.pear-admin-dark) .pear-admin .layui-select,
-body:not(.pear-admin-dark) .pear-admin .layui-textarea {
-	border-radius: 6px;
-	border-color: #e3e6eb;
+.hui-status-pill::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background-color: currentColor;
 }
 
-body:not(.pear-admin-dark) .pear-admin .layui-input:focus,
-body:not(.pear-admin-dark) .pear-admin .layui-textarea:focus {
+.hui-status-pill.is-success {
+	background-color: rgba(16, 185, 129, 0.12);
+	color: #059669;
+}
+
+.hui-status-pill.is-info {
+	background-color: rgba(37, 99, 235, 0.10);
+	color: #2563eb;
+}
+
+.hui-status-pill.is-warn {
+	background-color: rgba(245, 158, 11, 0.12);
+	color: #d97706;
+}
+
+.hui-status-pill.is-danger {
+	background-color: rgba(239, 68, 68, 0.12);
+	color: #dc2626;
+}
+
+.pear-admin.pear-admin-dark .hui-status-pill.is-success {
+	background-color: rgba(16, 185, 129, 0.18);
+	color: #34d399;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-input,
+body.pear-admin:not(.pear-admin-dark) .layui-select,
+body.pear-admin:not(.pear-admin-dark) .layui-textarea {
+	border-radius: 8px;
+	border-color: #dce3ee;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.pear-admin:not(.pear-admin-dark) .layui-input:focus,
+body.pear-admin:not(.pear-admin-dark) .layui-textarea:focus {
 	border-color: var(--global-primary-color, #16baaa);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-primary-color, #16baaa) 14%, transparent);
 }
 
 .pear-admin .layui-form-select dl {
+	border-radius: 10px;
+	border-color: var(--hui-border);
+	box-shadow: var(--hui-shadow-popover);
+	padding: 4px;
+}
+
+.pear-admin .layui-form-select dl dd {
 	border-radius: 6px;
-	overflow: hidden;
 }
 
 .pear-admin .layui-form-select dl dd.layui-this {
@@ -254,25 +623,254 @@ body:not(.pear-admin-dark) .pear-admin .layui-textarea:focus {
 	color: #fff;
 }
 
+/* 分页控件垂直对齐 */
 .pear-admin .layui-laypage .layui-laypage-em {
 	background-color: var(--global-primary-color, #16baaa) !important;
-	border-radius: 4px;
+	border-radius: 6px;
 }
 
 .pear-admin .layui-laypage a,
 .pear-admin .layui-laypage span,
 .pear-admin .layui-laypage button {
-	border-radius: 4px;
+	border-radius: 6px;
 }
 
-/* ---------- 6. 细节 ---------- */
+.pear-admin .layui-laypage select {
+	height: 28px;
+	line-height: 28px;
+	padding: 0 8px;
+	border-radius: 6px;
+	border-color: var(--hui-border);
+	vertical-align: top;
+}
 
-/* 消息/头像下拉与弹层圆角 */
-.pear-admin .layui-nav-child {
+.pear-admin .layui-laypage .layui-laypage-skip .layui-input {
+	height: 28px;
+	line-height: 28px;
+	border-radius: 6px;
+}
+
+/* 弹层现代化（清透白顶栏 + 大圆角 + 毛玻璃遮罩，参考现代模态框） */
+.pear-admin .layui-layer-shade {
+	backdrop-filter: blur(3px);
+}
+
+.pear-admin .layui-layer {
+	border-radius: var(--hui-radius-modal, 16px) !important;
+	overflow: hidden;
+	border: 1px solid var(--hui-border);
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+.pear-admin .layui-layer .layui-layer-title {
+	height: 54px;
+	line-height: 54px;
+	padding: 0 48px 0 22px;
+	background-color: var(--hui-bg-card);
+	border-bottom: 1px solid var(--hui-divider);
+	font-size: 15.5px;
+	font-weight: 600;
+	color: var(--hui-text-primary);
+}
+
+.pear-admin .layui-layer .layui-layer-setwin {
+	top: 19px;
+	right: 18px;
+}
+
+.pear-admin .layui-layer .layui-layer-btn {
+	padding: 12px 20px 16px;
+	border-top: 1px solid var(--hui-divider);
+	background-color: var(--hui-bg-card);
+}
+
+.pear-admin .layui-layer .layui-layer-btn a {
+	height: 34px;
+	line-height: 34px;
+	padding: 0 18px;
+	border-radius: 8px;
+	font-weight: 500;
+}
+
+.pear-admin .layui-layer .layui-layer-btn .layui-layer-btn0 {
+	background-color: var(--global-primary-color, #16baaa);
+	border-color: var(--global-primary-color, #16baaa);
+}
+
+.pear-admin .layui-dropdown {
+	border-radius: 10px;
+	border: 1px solid var(--hui-border);
+	box-shadow: var(--hui-shadow-popover);
+	padding: 4px;
+}
+
+.pear-admin .layui-dropdown .layui-menu li {
+	border-radius: 6px;
+}
+
+/* 通用标签芯片与高亮提示块（参考现代 SaaS 业务弹窗风格） */
+.hui-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	line-height: 22px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--hui-text-secondary);
+	background-color: var(--hui-bg-elevated);
+	border: 1px solid var(--hui-border);
+}
+
+.hui-callout {
+	padding: 16px 18px;
+	border-radius: 12px;
+	border: 1px solid var(--hui-border);
+	background-color: var(--hui-bg-elevated);
+	color: var(--hui-text-primary);
+	font-size: 13px;
+	line-height: 1.75;
+}
+
+.hui-callout-warn {
+	background-color: #fffbf2;
+	border-color: #fde68a;
+	color: #92400e;
+}
+
+.hui-callout-info {
+	background-color: #eff6ff;
+	border-color: #bfdbfe;
+	color: #1e40af;
+}
+
+.hui-callout-success {
+	background-color: #ecfdf5;
+	border-color: #a7f3d0;
+	color: #065f46;
+}
+
+.pear-admin.pear-admin-dark .hui-callout-warn {
+	background-color: rgba(245, 158, 11, 0.10);
+	border-color: rgba(245, 158, 11, 0.28);
+	color: #fcd34d;
+}
+
+.pear-admin.pear-admin-dark .hui-callout-info {
+	background-color: rgba(37, 99, 235, 0.12);
+	border-color: rgba(59, 130, 246, 0.28);
+	color: #93c5fd;
+}
+
+.pear-admin.pear-admin-dark .hui-callout-success {
+	background-color: rgba(16, 185, 129, 0.12);
+	border-color: rgba(16, 185, 129, 0.28);
+	color: #6ee7b7;
+}
+
+/* 主题配置抽屉精修 */
+.pearone-color .color-title,
+.select-color .select-color-title {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--hui-text-primary);
+}
+
+.pearone-color .color-content ul li {
+	border-radius: 8px;
+	overflow: visible;
+}
+
+.pearone-color .color-content li.layui-this:after,
+.pearone-color .color-content li:hover:after {
 	border-radius: 8px;
 }
 
-/* 面包屑式圆角滚动按钮 */
-.pear-admin .pear-tab-page .layui-tab-control li {
-	border-radius: 6px;
+.select-color .select-color-content .select-color-item {
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	border-radius: 8px;
+	transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.select-color .select-color-content .select-color-item:hover {
+	transform: scale(1.1);
+}
+
+/* ---------- 7. 夜间模式：侧边栏、标签页、卡片与细节对齐 ---------- */
+
+.pear-admin.pear-admin-dark .layui-side .layui-logo,
+.pear-admin.pear-admin-dark .layui-side .layui-side-scroll {
+	background-color: var(--hui-bg-elevated, #121417) !important;
+}
+
+.pear-admin.pear-admin-dark .pear-menu.layui-nav-tree {
+	background-color: transparent !important;
+}
+
+.pear-admin.pear-admin-dark .layui-card {
+	background-color: var(--hui-bg-card) !important;
+	border: 1px solid var(--hui-border);
+	box-shadow: var(--hui-shadow-card);
+}
+
+.pear-admin.pear-admin-dark .layui-card .layui-card-header {
+	border-bottom-color: var(--hui-divider);
+	color: var(--hui-text-primary);
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title {
+	background-color: var(--hui-bg-elevated, #121417) !important;
+	border-bottom: 1px solid var(--hui-border) !important;
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title li {
+	background-color: transparent !important;
+	border-color: transparent !important;
+	color: var(--hui-text-secondary, #9ca3af);
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page .layui-tab-control > li {
+	background-color: transparent !important;
+	border-color: transparent !important;
+	color: var(--hui-text-secondary, #9ca3af);
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page .layui-tab-control > li:hover {
+	background-color: rgba(255, 255, 255, 0.08) !important;
+	color: #ffffff;
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title li .pear-tab-page-active {
+	background-color: #4b5563;
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title li:hover {
+	color: var(--global-primary-color, #16baaa);
+	background-color: color-mix(in srgb, var(--global-primary-color, #16baaa) 14%, transparent) !important;
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title li.layui-this {
+	background-color: var(--global-primary-color, #16baaa) !important;
+	color: #ffffff !important;
+}
+
+.pear-admin.pear-admin-dark .pear-tab-page > .layui-tab-title li.layui-this .pear-tab-page-active {
+	background-color: #ffffff !important;
+}
+
+.pear-admin.pear-admin-dark .layui-header {
+	border-bottom: 1px solid var(--hui-border) !important;
+}
+
+.pear-admin.pear-admin-dark .layui-nav-child {
+	background-color: var(--hui-bg-card) !important;
+	border-color: var(--hui-border) !important;
+}
+
+.pear-admin.pear-admin-dark .layui-header .layui-nav .layui-nav-child dd > a:hover {
+	background-color: rgba(255, 255, 255, 0.07) !important;
 }

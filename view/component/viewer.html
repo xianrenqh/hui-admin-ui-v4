@@ -1,0 +1,226 @@
+<link rel="stylesheet" href="../../component/hui/css/module/viewer.css">
+
+<div class="pear-container viewer-demo">
+	<div class="layui-row layui-col-space10">
+		<div class="layui-col-md6">
+			<div class="layui-card">
+				<div class="layui-card-header">内嵌预览（inline）</div>
+				<div class="layui-card-body">
+					<p class="layui-pd"><code>inline: true</code> 直接把查看器渲染在容器内，常用于详情页、地图预览。</p>
+					<div class="viewer-demo-inline" id="viewer-inline-box">
+						<img src="../../admin/images/banner.jpg" alt="内嵌预览图" data-original="../../admin/images/banner.jpg">
+					</div>
+					<div class="layui-btn-container layui-mt10">
+						<button type="button" class="layui-btn layui-btn-sm js-inline-zoom">放大 0.5 倍</button>
+						<button type="button" class="layui-btn layui-btn-sm js-inline-rotate">旋转 90°</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-inline-reset">复位</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md6">
+			<div class="layui-card">
+				<div class="layui-card-header">图片集放大预览</div>
+				<div class="layui-card-body">
+					<p class="layui-pd">给容器绑定一个 Viewer 实例，容器内所有 <code>img</code> 自动成为一组，可左右切换。</p>
+					<div class="viewer-demo-gallery" id="viewer-gallery">
+						<a href="javascript:;"><img src="../../admin/images/avatar.jpg" alt="头像"></a>
+						<a href="javascript:;"><img src="../../admin/images/blog.jpg" alt="文章配图"></a>
+						<a href="javascript:;"><img src="../../admin/images/banner.jpg" alt="横幅"></a>
+						<a href="javascript:;"><img src="../../admin/images/logo.png" alt="Logo"></a>
+						<a href="javascript:;"><img src="../../admin/images/background.svg" alt="背景插画"></a>
+					</div>
+					<div class="layui-btn-container layui-mt10">
+						<button type="button" class="layui-btn layui-btn-sm js-gallery-open">打开第 2 张</button>
+						<button type="button" class="layui-btn layui-btn-sm js-gallery-next">下一张</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-normal js-gallery-play">轮播</button>
+						<button type="button" class="layui-btn layui-btn-sm layui-btn-primary js-gallery-stop">停止</button>
+					</div>
+					<div class="viewer-demo-out" id="viewer-out">-</div>
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md12">
+			<div class="layui-card">
+				<div class="layui-card-header">用法</div>
+				<div class="layui-card-body">
+<pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow:auto;">layui.use(['viewer'], function () {
+    var Viewer = layui.viewer;
+
+    // 内嵌模式：绑定到 <img> 本身，查看容器会插入到它的父节点中
+    var inline = new Viewer(document.querySelector('#viewer-inline-box img'), {
+        inline: true,
+        navbar: false,
+        title: false,
+        toolbar: { zoomIn: 1, zoomOut: 1, rotateLeft: 1, rotateRight: 1, reset: 1 }
+    });
+
+    // 弹层模式（点击容器内图片自动打开）
+    var gallery = new Viewer(document.querySelector('#viewer-gallery'), {
+        url: 'src',            // 大图地址字段，默认与缩略图相同
+        title: [1, 'alt'],     // 显示标题，第二个参数取 alt
+        toolbar: true,
+        navbar: true,
+        keyboard: true,        // Esc 关闭 / 方向键切换
+        backdrop: true,        // 点击遮罩关闭
+        zIndex: 19891015,      // 高于 layer 弹层
+        viewed: function (event) { /* event.detail.index 当前索引 */ }
+    });
+
+    gallery.view(1);           // 主动打开第 2 张
+    gallery.next();            // 下一张
+    gallery.play(2000);        // 轮播，间隔 ms
+    gallery.stop();
+    gallery.destroy();         // 销毁并移除注入的 DOM
+});</pre>
+					<blockquote class="layui-elem-quote layui-quote-nm layui-mt10">
+						Viewer.js 采用 MIT 协议，版权归 Chen Fengyuan 所有，随包分发时请保留
+						<code>component/hui/module/extends/viewer.LICENSE</code>。
+					</blockquote>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.viewer-demo .viewer-demo-inline {
+		width: 100%;
+		height: 300px;
+		border: 1px solid var(--global-border-color, #e6e6e6);
+		border-radius: 4px;
+		overflow: hidden;
+	}
+
+	/* 内嵌模式下 Viewer 会在父节点内插入覆盖层，源图铺满容器作为底图 */
+	.viewer-demo .viewer-demo-inline > img {
+		display: block;
+		width: 100%;
+		height: 300px;
+		object-fit: cover;
+	}
+
+	.viewer-demo .viewer-demo-gallery img {
+		width: 90px;
+		height: 90px;
+		object-fit: cover;
+		border-radius: 4px;
+		cursor: zoom-in;
+	}
+
+	.viewer-demo .viewer-demo-gallery a {
+		display: inline-block;
+		margin: 0 8px 8px 0;
+	}
+
+	.viewer-demo .viewer-demo-out {
+		margin-top: 10px;
+		padding: 8px 10px;
+		border-radius: 4px;
+		background-color: var(--global-second-color, #ecf5ff);
+		color: var(--global-primary-color, #009688);
+		font-size: 12px;
+		min-height: 20px;
+		word-break: break-all;
+	}
+
+	.viewer-demo .layui-btn+.layui-btn {
+		margin-left: 0;
+	}
+</style>
+
+<script>
+var huiViewerPageId = layui.page ? layui.page.current() : null;
+layui.use(['viewer', 'page'], function () {
+	var Viewer = layui.viewer;
+	var pageMod = layui.page;
+
+	var inline = null;
+	var gallery = null;
+	var cancelInit = null;
+	var pendingPlay = 0;
+
+	function out(text) {
+		pageMod.$('#viewer-out', huiViewerPageId).text(text);
+	}
+
+	function initViewer() {
+		// 内嵌模式直接绑定到 <img>，Viewer 会把查看容器插入到它的父节点
+		inline = new Viewer(pageMod.$('#viewer-inline-box img', huiViewerPageId)[0], {
+			inline: true,
+			navbar: false,
+			title: false,
+			transition: false,
+			toolbar: { zoomIn: 1, zoomOut: 1, rotateLeft: 1, rotateRight: 1, reset: 1 },
+			ready: function () {
+				out('内嵌查看器已就绪');
+			}
+		});
+
+		gallery = new Viewer(pageMod.$('#viewer-gallery', huiViewerPageId)[0], {
+			title: [1, 'alt'],
+			keyboard: true,
+			url: 'src',
+			transition: false,
+			zIndex: 19891015,
+			viewed: function (event) {
+				// Viewer 的事件数据在 event.detail 上；从 currentTarget 取实例，避免闭包变量串标签
+				var index = event.detail ? event.detail.index : 0;
+				var inst = event.currentTarget.viewer || gallery;
+				out('当前第 ' + (index + 1) + ' 张，共 ' + inst.length + ' 张');
+			},
+			shown: function () {
+				// play() 要求预览已完全展开，用 shown 事件接住"先打开再轮播"的请求
+				if (pendingPlay) {
+					gallery.play(pendingPlay);
+					out('轮播中（' + pendingPlay / 1000 + ' 秒/张）');
+					pendingPlay = 0;
+				}
+			},
+			hidden: function () {
+				out('预览已关闭');
+			}
+		});
+	}
+
+	// 标签未激活时容器宽高为 0，内嵌模式会渲染失败，等有尺寸后再初始化
+	cancelInit = pageMod.onVisible(pageMod.$('.viewer-demo-inline', huiViewerPageId), initViewer);
+
+	function bind(sel, handler) {
+		pageMod.$(sel, huiViewerPageId).on('click', function () {
+			if (!inline || !gallery) {
+				out('查看器尚未初始化，请先切换到本标签页');
+				return;
+			}
+			handler(inline, gallery);
+		});
+	}
+
+	bind('.js-inline-zoom', function (v) { v.zoom(0.5, true); });
+	bind('.js-inline-rotate', function (v) { v.rotate(90); });
+	bind('.js-inline-reset', function (v) { v.reset(); });
+	bind('.js-gallery-open', function (v, g) { g.view(1); });
+	bind('.js-gallery-next', function (v, g) { g.next(); });
+	bind('.js-gallery-play', function (v, g) {
+		if (g.isShown) {
+			g.play(2000);
+			out('轮播中（2 秒/张）');
+		} else {
+			pendingPlay = 2000;
+			g.show();
+		}
+	});
+	bind('.js-gallery-stop', function (v, g) {
+		g.stop();
+		out('轮播已停止');
+	});
+
+	pageMod.register({
+		destroy: function () {
+			if (cancelInit) cancelInit();
+			if (inline) { inline.destroy(); inline = null; }
+			if (gallery) { gallery.destroy(); gallery = null; }
+		}
+	}, huiViewerPageId);
+});
+</script>
